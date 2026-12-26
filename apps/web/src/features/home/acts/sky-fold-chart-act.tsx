@@ -104,34 +104,38 @@ export function SkyFoldChartAct({ rasis }: { rasis: readonly RasiPreviewItem[] }
             </h2>
             <p className="text-base leading-relaxed text-olai-soft sm:text-lg">{t('body')}</p>
 
-            {/* Active House Inspector */}
-            <div className="space-y-4 border-l-2 border-kungumam bg-olai-surface/85 p-5 shadow-sm">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="font-mono text-[0.65rem] tracking-[0.18em] text-kungumam uppercase lang-ta:font-sans lang-ta:normal-case">
-                    {active.element} · {active.modality}
-                  </p>
-                  <h3 className="mt-1 font-display text-3xl text-olai-ink">
-                    {active.name}{' '}
-                    <span className="font-tamil-serif text-lg text-olai-soft">
-                      {active.altName}
-                    </span>
-                  </h3>
+            {/* Active House Inspector — fixed min-height guarantees 0.00px layout shift */}
+            <div className="flex min-h-[15.5rem] flex-col justify-between space-y-4 border border-olai-line bg-olai-surface/90 p-5 shadow-sm">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="font-mono text-[0.65rem] tracking-[0.18em] text-kungumam uppercase lang-ta:font-sans lang-ta:normal-case">
+                      {active.element} · {active.modality}
+                    </p>
+                    <h3 className="mt-1 truncate font-display text-3xl text-olai-ink">
+                      {active.name}{' '}
+                      <span className="font-tamil-serif text-lg text-olai-soft">
+                        {active.altName}
+                      </span>
+                    </h3>
+                  </div>
+                  <span className="glyph shrink-0 text-3xl text-gold">{active.glyph}</span>
                 </div>
-                <span className="glyph text-3xl text-gold">{active.glyph}</span>
+
+                <p className="line-clamp-3 text-sm leading-relaxed text-olai-soft">
+                  {active.summary}
+                </p>
               </div>
 
-              <p className="text-sm leading-relaxed text-olai-soft">{active.summary}</p>
-
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-olai-line pt-3 text-xs text-olai-soft">
-                <span>
+                <span className="truncate">
                   {rt('lord')}: <strong className="text-olai-ink">{active.lordName}</strong> ·{' '}
                   {rt('symbol')}: <strong className="text-olai-ink">{active.symbol}</strong>
                 </span>
                 <Link
                   href={`/rasis/${active.id}`}
                   onClick={() => feedback.play('tap')}
-                  className="inline-flex items-center gap-1.5 font-semibold text-kungumam hover:underline"
+                  className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-kungumam hover:underline"
                 >
                   {t('openRasi', { rasi: active.name })}
                   <ArrowRight className="size-3.5" aria-hidden />

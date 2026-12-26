@@ -108,9 +108,11 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
 
       <SanctumFooterStage
         locale={locale}
-        brandName={brand('name')}
-        backToTopLabel={locale === 'ta' ? 'விடியலுக்குத் திரும்பு' : 'Return to dawn'}
-        kolamLabel={locale === 'ta' ? 'புதிய கோலம் வரையத் தொடுங்கள்' : 'Tap to weave a new kolam'}
+        skyLabel={t('sky')}
+        backToTopLabel={t('backToTop')}
+        kolamLabel={t('weaveKolam')}
+        pauseMotionLabel={t('pauseMotion')}
+        resumeMotionLabel={t('resumeMotion')}
       />
 
       <div className="border-t border-line bg-bg-deep">

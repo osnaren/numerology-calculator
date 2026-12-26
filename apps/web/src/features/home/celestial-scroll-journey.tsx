@@ -4,6 +4,7 @@ import { useAudio } from '@naazhi/audio/react';
 import { computeNaazhigai, sirupozhudhuFromNaazhigai, type NaazhigaiReading } from '@naazhi/core';
 import { toTamilNumerals } from '@naazhi/i18n';
 import {
+  getLenis,
   gsap,
   Magnetic,
   ScrollTrigger,
@@ -20,14 +21,15 @@ import {
 } from '@naazhi/three';
 import {
   AdhishthanaRule,
-  Button,
   buttonClasses,
   cn,
   Container,
   GRAHA_WORLDS,
+  KOLAM_PRESETS,
+  KuduFrame,
   SikkuKolam,
 } from '@naazhi/ui';
-import { ArrowRight, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, RefreshCw, Volume2, VolumeX } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -38,22 +40,23 @@ import { useFeedback } from '@/lib/settings/use-feedback';
 const DirectorView = dynamic(() => import('@naazhi/three/director'), { ssr: false });
 const noopSubscribe = () => () => {};
 const TICKS_60 = Array.from({ length: 60 }, (_, i) => i);
+const STARS_27 = Array.from({ length: 27 }, (_, i) => i);
+const HOUSE_NUMS = ['௧', '௨', '௩', '௪', '௫', '௬', '௭', '௮', '௯', '௧௦', '௧௧', '௧௨'] as const;
 
 /**
- * Continuous Scroll-Driven 3D Choreography spanning Acts I, II, and III.
+ * Continuous Scroll-Driven 3D Choreography spanning Acts I & II + Contained 2.5D Brass Dial in Act III.
  *
- * Uses one shared WebGL <StageCanvas> (<DirectorScene />) driven by GSAP ScrollTrigger:
- *  - Act I (Eclipse -> First Light): Scrolling parts Rahu's obsidian shadow off the live 3D
- *    GLSL Sun, blooms the solar corona, and traces the threshold Sikku Kolam stroke-by-stroke.
- *  - Act II (The Nine Lights — Pinned Scroll Flight): The live 3D planet physically glides across
- *    the stage (right -> left -> right arc), rotates continuously on scroll, and morphs through
- *    all 9 Grahas while shifting the entire sanctum's Per-Graha Colour World and carved Tamil
- *    backdrop. Clicking any graha pill smoothly scrolls to that planet's beat!
- *  - Act III (Madras 1869 Brass Astrolabe): Seamless hand-off into the procedural metallic PBR
- *    3D BrassAstrolabe3D (60 Naazhigai + 27 Nakshatras + Copper Naazhi Vattil water bowl) turning
- *    through the Tamil day as you scroll.
- *
- * On no-WebGL or reduced-motion devices, crisp SVG/portrait fallbacks render automatically.
+ * - Act I (Radiant Living Surya): Opens directly on our near-photographic 3D GLSL Sun framed
+ *   inside a delicate 60-Naazhigai brass ring, with subtle pointer parallax and an interactive
+ *   8-pattern Tamil Kolam gallery strip.
+ * - Act I → Act II Seamless Glide: Surya NEVER fades out or pops — the exact same persistent
+ *   3D Sun glides continuously into Act II, rotating gently and smoothly morphing through all
+ *   9 Grahas as you scroll while shifting the sanctum's Per-Graha Colour World.
+ * - Clean Sleep Before Act III: The 3D DirectorView fades to 0 and unmounts cleanly as Act II
+ *   exits, guaranteeing ZERO 3D bleed onto Act III or Act IV's Panai Olai chart.
+ * - Act III (Madras 1869 · Thirukanitham): Contained, Retina-sharp engraved Nachiarkoil brass
+ *   60-Naazhigai × 27-Nakshatra × 12-Rasi observatory dial + animated Copper Naazhi Vattil water
+ *   bowl turning smoothly with scroll and manual scrub.
  */
 export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[] }) {
   const t = useTranslations('home');
@@ -68,7 +71,7 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
 
   const webgl = useSyncExternalStore(noopSubscribe, supportsWebGL, () => false);
   const stageReady = useStage((s) => s.ready);
-  const directorLive = webgl && stageReady && !reduced;
+  const directorCapable = webgl && stageReady && !reduced;
 
   const containerRef = useRef<HTMLDivElement>(null);
   const act1Ref = useRef<HTMLElement>(null);
@@ -76,17 +79,19 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
   const act3Ref = useRef<HTMLElement>(null);
   const act2TriggerRef = useRef<ScrollTrigger | null>(null);
 
-  const [dawn, setDawn] = useState(0.14);
+  const [directorInZone, setDirectorInZone] = useState(true);
   const [grahaIdx, setGrahaIdx] = useState(0);
+  const [kolamIdx, setKolamIdx] = useState(0);
   const [naazhigai, setNaazhigai] = useState(14);
   const [liveReading, setLiveReading] = useState<NaazhigaiReading | null>(null);
 
   const lastGrahaIdxRef = useRef(0);
   const lastWaterBucketRef = useRef(2);
-  const manualDawnOverride = useRef(false);
 
+  const directorLive = directorCapable && directorInZone;
   const activeGraha = grahas[grahaIdx] ?? grahas[0]!;
   const activeWorld = GRAHA_WORLDS[activeGraha.id];
+  const activeKolam = KOLAM_PRESETS[kolamIdx]!;
   const period = sirupozhudhuFromNaazhigai(naazhigai);
 
   // Live Tamil Naazhigai clock for Act I header badge
@@ -97,11 +102,24 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
     return () => window.clearInterval(id);
   }, []);
 
+  // Gentle pointer parallax on desktop for the persistent 3D Graha
+  useEffect(() => {
+    if (!directorCapable) return;
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const x = (e.clientX / window.innerWidth) * 2 - 1;
+      const y = (e.clientY / window.innerHeight) * 2 - 1;
+      useDirectorStore.getState().setTarget({ pointerX: x, pointerY: y });
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
+  }, [directorCapable]);
+
   // Activate/deactivate the shared WebGL DirectorScene cleanly on mount/unmount
   useEffect(() => {
     const store = useDirectorStore.getState();
     store.setReducedMotion(reduced);
-    if (!directorLive) {
+    if (!directorCapable) {
       store.deactivate();
       return;
     }
@@ -109,27 +127,26 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
     const profile = detectViewportProfile(window.innerWidth, window.innerHeight);
     const heroPose = resolvePose(
       {
-        desktop: { eclipseX: 1.48, eclipseY: -0.16, eclipseScale: 1.06, cameraZ: 7.4 },
-        phone: { eclipseX: 0, eclipseY: 0.92, eclipseScale: 0.78, cameraZ: 8.6 },
-        shortPhone: { eclipseX: 0, eclipseY: 0.82, eclipseScale: 0.7, cameraZ: 8.8 },
+        desktop: { grahaX: 1.18, grahaY: -0.05, grahaScale: 1.04, cameraZ: 7.6 },
+        phone: { grahaX: 0, grahaY: 0.94, grahaScale: 0.76, cameraZ: 8.6 },
+        shortPhone: { grahaX: 0, grahaY: 0.82, grahaScale: 0.68, cameraZ: 8.8 },
       },
       profile,
     );
 
     store.activate({
       ...heroPose,
-      dawn: 0.14,
-      eclipseOpacity: 1,
-      grahaOpacity: 0,
-      astrolabeOpacity: 0,
-      motesOpacity: 0.7,
+      grahaOpacity: 1,
+      grahaYaw: 0,
+      grahaPitch: 0,
+      motesOpacity: 0.65,
     });
-    store.setGraha(grahas[0]!.id, GRAHA_WORLDS[grahas[0]!.id].rim);
+    store.setGraha('suriyan', GRAHA_WORLDS.suriyan.rim);
 
     return () => {
       useDirectorStore.getState().deactivate();
     };
-  }, [directorLive, reduced, grahas]);
+  }, [directorCapable, reduced]);
 
   // Master GSAP ScrollTrigger choreography across Acts I, II, and III
   useGSAP(
@@ -141,62 +158,65 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
 
       // Initial entrance for Act I typography
       gsap.from('[data-act1-fade]', {
-        y: 20,
+        y: 18,
         opacity: 0,
-        duration: 1.0,
-        delay: 0.2,
-        stagger: 0.08,
+        duration: 0.95,
+        delay: 0.15,
+        stagger: 0.075,
         ease: 'expo.out',
       });
 
       // -----------------------------------------------------------------------
-      // ACT I SCROLL: Eclipse parts as you scroll down & drifts toward Act II
+      // ACT I -> ACT II: Continuous Persistent Surya Glide (zero fade-out/pop!)
       // -----------------------------------------------------------------------
       ScrollTrigger.create({
         trigger: act1Ref.current,
         start: 'top top',
         end: 'bottom top',
         scrub: true,
+        onEnter: () => setDirectorInZone(true),
+        onEnterBack: () => {
+          setDirectorInZone(true);
+          setGrahaIdx(0);
+          lastGrahaIdxRef.current = 0;
+          useDirectorStore.getState().setGraha('suriyan', GRAHA_WORLDS.suriyan.rim);
+        },
         onUpdate: (self) => {
           const p = self.progress;
-          // Scrub dawn from 0.14 -> 1.0 over the first 68% of Act I
-          const d = Math.min(1, 0.14 + p * 1.3);
-          if (!manualDawnOverride.current) {
-            setDawn(d);
-          }
-
           if (!useDirectorStore.getState().active) return;
 
-          // Fade eclipse smoothly into Act II near the end of Act I
-          const fadeOut = p > 0.72 ? Math.max(0, 1 - (p - 0.72) / 0.26) : 1;
+          // Keep Surya at full opacity, gliding subtly from Act I pose into Act II pose
           useDirectorStore.getState().setTarget({
-            dawn: manualDawnOverride.current ? dawn : d,
-            eclipseOpacity: fadeOut,
-            eclipseX: isDesktop ? 1.48 - p * 0.65 : 0,
-            eclipseY: isDesktop ? -0.16 + p * 0.55 : 0.92 + p * 0.85,
-            eclipseScale: isDesktop ? 1.06 - p * 0.22 : 0.78 - p * 0.18,
-            lightX: -6 + d * 10,
-            lightY: 2.8 + d * 2.4,
-            lightZ: 6.5,
-            motesOpacity: 0.7 * fadeOut + 0.35 * (1 - fadeOut),
+            grahaOpacity: 1,
+            grahaX: isDesktop ? 1.18 - p * 0.04 : 0,
+            grahaY: isDesktop ? -0.05 + p * 0.05 : 0.94,
+            grahaZ: p * 0.16,
+            grahaScale: isDesktop ? 1.04 + p * 0.06 : 0.76,
+            grahaYaw: p * 0.7,
+            grahaPitch: p * 0.05,
+            motesOpacity: 0.65,
           });
         },
       });
 
       // -----------------------------------------------------------------------
-      // ACT II SCROLL: Pinned 3D Planet Flight, Rotation & 9-Graha Morph!
+      // ACT II: Pinned 3D Planet Orbit, Rotation & Smooth 9-Graha Crossfade Morph
       // -----------------------------------------------------------------------
       act2TriggerRef.current = ScrollTrigger.create({
         trigger: act2Ref.current,
         start: 'top top',
-        end: isDesktop ? '+=2600' : '+=1800',
+        end: isDesktop ? '+=2500' : '+=1700',
         pin: true,
-        scrub: 0.6,
+        scrub: 0.65,
         anticipatePin: 1,
+        onEnter: () => setDirectorInZone(true),
+        onEnterBack: () => setDirectorInZone(true),
         onUpdate: (self) => {
           const p = self.progress;
-          // Cycle smoothly across all 9 Grahas (0..8) as user scrolls
-          const nextIdx = Math.min(grahas.length - 1, Math.floor(p * grahas.length));
+          // Distribute all 9 grahas evenly over 0..0.88 so the final 12% cleanly fades out before Act III
+          const storyP = Math.min(0.999, p / 0.88);
+          const nextIdx = Math.min(grahas.length - 1, Math.floor(storyP * grahas.length));
+
           if (nextIdx !== lastGrahaIdxRef.current) {
             lastGrahaIdxRef.current = nextIdx;
             setGrahaIdx(nextIdx);
@@ -207,91 +227,56 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
 
           if (!useDirectorStore.getState().active) return;
 
-          // Smooth sine-arc flight across the right/center stage + continuous 3D spin
-          const localPhase = (p * grahas.length) % 1;
-          // Slight dip in scale right at morph hand-off so switching planets feels weightless
-          const morphPulse = 1 - 0.12 * Math.exp(-Math.pow((localPhase - 0.04) / 0.08, 2));
-          const enterFade = Math.min(1, p / 0.06);
-          const exitFade = p > 0.93 ? Math.max(0, 1 - (p - 0.93) / 0.07) : 1;
-          const visibility = Math.min(enterFade, exitFade);
-
-          // Dynamic light orbits slowly around the planet as you scroll!
-          const lightAngle = -0.85 + p * Math.PI * 1.4;
+          // Fade cleanly to 0 between p = 0.86 and p = 0.98 BEFORE Act II unpins into Act III!
+          const exitFade = p > 0.86 ? Math.max(0, 1 - (p - 0.86) / 0.12) : 1;
+          const lightAngle = -0.75 + storyP * Math.PI * 1.5;
 
           useDirectorStore.getState().setTarget({
-            eclipseOpacity: 0,
-            astrolabeOpacity: 0,
-            grahaOpacity: visibility,
-            grahaX: isDesktop ? 1.52 + Math.sin(p * Math.PI * 2) * 0.28 : 0,
-            grahaY: isDesktop ? Math.cos(p * Math.PI * 3) * 0.22 : 0.95,
-            grahaZ: Math.sin(p * Math.PI) * 0.45,
-            grahaScale: (isDesktop ? 1.24 : 0.78) * morphPulse,
-            grahaYaw: p * Math.PI * 5.2,
+            grahaOpacity: exitFade,
+            grahaX: isDesktop ? 1.14 + Math.sin(storyP * Math.PI * 2) * 0.2 : 0,
+            grahaY: isDesktop
+              ? Math.cos(storyP * Math.PI * 2) * 0.15 + (1 - exitFade) * 0.45
+              : 0.92 + (1 - exitFade) * 0.4,
+            grahaZ: Math.sin(storyP * Math.PI) * 0.28,
+            grahaScale: (isDesktop ? 1.1 : 0.76) * (0.88 + 0.12 * exitFade),
+            grahaYaw: 0.7 + storyP * Math.PI * 4.5,
+            grahaPitch: Math.sin(storyP * Math.PI * 2) * 0.08,
             lightX: Math.cos(lightAngle) * 8,
-            lightY: 2.6 + Math.sin(p * Math.PI * 2) * 2.2,
+            lightY: 2.8 + Math.sin(storyP * Math.PI * 2) * 1.8,
             lightZ: 6.8,
             lightIntensity: 3.3,
-            motesOpacity: 0.6,
+            motesOpacity: 0.6 * exitFade,
           });
         },
         onLeave: () => {
-          useDirectorStore.getState().setTarget({ grahaOpacity: 0 });
+          // Strict guarantee: 3D Director sleeps completely past Act II (never bleeds into Act III/IV)
+          useDirectorStore.getState().snapRig({ grahaOpacity: 0, motesOpacity: 0 });
+          setDirectorInZone(false);
         },
         onLeaveBack: () => {
-          useDirectorStore.getState().setTarget({ grahaOpacity: 0, eclipseOpacity: 1 });
+          setDirectorInZone(true);
+          setGrahaIdx(0);
+          lastGrahaIdxRef.current = 0;
+          useDirectorStore.getState().setGraha('suriyan', GRAHA_WORLDS.suriyan.rim);
         },
       });
 
       // -----------------------------------------------------------------------
-      // ACT III SCROLL: Gleaming PBR 3D Brass Astrolabe turns through 60 Naazhigai
+      // ACT III: Contained 2.5D Engraved Brass Thirukanitham Dial Scrub
       // -----------------------------------------------------------------------
       ScrollTrigger.create({
         trigger: act3Ref.current,
-        start: 'top 78%',
-        end: 'bottom 22%',
-        scrub: 0.5,
+        start: 'top 80%',
+        end: 'bottom 20%',
+        scrub: 0.4,
         onUpdate: (self) => {
-          const p = self.progress;
-          const nextNaazhi = Math.max(1, Math.min(60, Math.round(1 + p * 59)));
+          const nextNaazhi = Math.max(1, Math.min(60, Math.round(1 + self.progress * 59)));
           setNaazhigai(nextNaazhi);
           const bucket = Math.floor(nextNaazhi / 10);
           if (bucket !== lastWaterBucketRef.current) {
             lastWaterBucketRef.current = bucket;
             feedback.play('waterDrop', { pitch: (bucket % 5) * 2 });
           }
-
-          if (!useDirectorStore.getState().active) return;
-
-          const enter = Math.min(1, p / 0.16);
-          const exit = p > 0.84 ? Math.max(0, 1 - (p - 0.84) / 0.16) : 1;
-          const op = Math.min(enter, exit);
-
-          useDirectorStore.getState().setTarget({
-            eclipseOpacity: 0,
-            grahaOpacity: 0,
-            astrolabeOpacity: op,
-            astrolabeX: isDesktop ? -1.45 : 0,
-            astrolabeY: isDesktop ? 0.02 : 0.92,
-            astrolabeScale: isDesktop ? 0.96 : 0.62,
-            astrolabeAngle: p * Math.PI * 2,
-            astrolabeTilt: 0.52 - Math.sin(p * Math.PI) * 0.24,
-            lightX: -5 + p * 10,
-            lightY: 5,
-            lightZ: 7,
-            motesOpacity: 0.5 * op,
-          });
-        },
-        onLeave: () => {
-          // Cleanly sleep the DirectorScene before Act IV's Panai Olai surface arrives
-          useDirectorStore.getState().setTarget({
-            eclipseOpacity: 0,
-            grahaOpacity: 0,
-            astrolabeOpacity: 0,
-            motesOpacity: 0,
-          });
-        },
-        onLeaveBack: () => {
-          useDirectorStore.getState().setTarget({ astrolabeOpacity: 0 });
         },
       });
     },
@@ -308,24 +293,15 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
 
     const st = act2TriggerRef.current;
     if (st && !reduced) {
-      const targetProgress = (idx + 0.35) / grahas.length;
+      const targetProgress = ((idx + 0.35) / grahas.length) * 0.88;
       const targetY = st.start + (st.end - st.start) * targetProgress;
-      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      const lenis = getLenis();
+      if (lenis) {
+        lenis.scrollTo(targetY, { duration: 0.9 });
+      } else {
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      }
     }
-  };
-
-  // Manual toggle/scrub for Act I Eclipse button & slider
-  const setManualDawn = (val: number) => {
-    manualDawnOverride.current = true;
-    setDawn(val);
-    useDirectorStore.getState().setTarget({ dawn: val });
-  };
-
-  const toggleEclipse = () => {
-    const target = dawn > 0.55 ? 0.14 : 0.96;
-    feedback.play(target > 0.5 ? 'flameCatch' : 'waterDrop');
-    if (target > 0.5) window.setTimeout(() => feedback.play('kolamDraw'), 240);
-    setManualDawn(target);
   };
 
   const toggleSound = async () => {
@@ -338,7 +314,15 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
     }
   };
 
-  const pct = Math.round(dawn * 100);
+  const cycleKolam = () => {
+    setKolamIdx((i) => (i + 1) % KOLAM_PRESETS.length);
+    feedback.play('kolamDraw');
+  };
+
+  const angleDeg = ((naazhigai - 1) / 60) * 360;
+  const daylight = Math.max(0, Math.sin((naazhigai / 60) * Math.PI * 1.12));
+  const bowlFillPct = Math.round(((naazhigai % 10) / 10) * 72 + 18);
+
   const clockDisplay = liveReading
     ? locale === 'ta'
       ? `${toTamilNumerals(liveReading.naazhigai)} ${nt('unit')} · ${nt(`sirupozhudhu.${liveReading.sirupozhudhu}`)}`
@@ -348,29 +332,31 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
   return (
     <div ref={containerRef} className="relative">
       {directorLive && <DirectorView />}
+
       {/* =====================================================================
-          ACT I — ECLIPSE -> FIRST LIGHT & LIVE NAAZHIGAI THRESHOLD
+          ACT I — RADIANT LIVING SURYA & LIVE NAAZHIGAI THRESHOLD
          ===================================================================== */}
       <section
         id="act-1"
         ref={act1Ref}
-        className="relative overflow-hidden pt-24 pb-20 sm:pt-28 lg:min-h-[105svh] lg:pb-24"
+        className="relative overflow-hidden pt-24 pb-20 sm:pt-28 lg:min-h-[100svh] lg:pb-20"
         style={{
-          background: `radial-gradient(ellipse 76% 64% at 68% 46%, rgb(201 150 66 / ${(0.11 + dawn * 0.14).toFixed(2)}), var(--nz-bg) 72%)`,
+          background:
+            'radial-gradient(ellipse 74% 64% at 70% 48%, rgb(255 138 42 / 0.19), var(--nz-bg) 72%)',
         }}
       >
         <div
           aria-hidden
-          className="pulli-lattice pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_62%_58%_at_58%_48%,black_15%,transparent_78%)] opacity-45"
+          className="pulli-lattice pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_60%_56%_at_60%_48%,black_15%,transparent_78%)] opacity-40"
         />
         {!reduced && (
           <div
             aria-hidden
-            className="pillar-shadows pointer-events-none absolute -inset-16 opacity-38"
+            className="pillar-shadows pointer-events-none absolute -inset-16 opacity-34"
           />
         )}
 
-        {/* Monumental stone-carved Tamil backdrop layered behind the 3D eclipse */}
+        {/* Monumental stone-carved Tamil backdrop layered behind Surya */}
         <p
           aria-hidden
           className="stone-carved pointer-events-none absolute top-1/2 left-1/2 z-0 -translate-x-1/2 -translate-y-1/2 font-tamil-serif text-[clamp(8rem,25vw,24rem)] leading-none whitespace-nowrap select-none"
@@ -382,7 +368,7 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
           size="wide"
           className="relative z-[2] grid items-center gap-10 lg:min-h-[calc(100svh-8.5rem)] lg:grid-cols-12"
         >
-          {/* Left lane: Copy, Live Naazhigai pill, & CTAs */}
+          {/* Left lane: Live Naazhigai pill, Copy, CTAs, & Interactive Kolam Strip */}
           <div className="order-2 space-y-7 lg:order-1 lg:col-span-6 lg:pr-6">
             <div data-act1-fade className="flex flex-wrap items-center gap-3">
               <Link
@@ -420,20 +406,21 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
 
             <p
               data-act1-fade
-              className="max-w-lg border-l-2 border-gold/60 pl-4 text-sm leading-relaxed text-muted"
+              className="max-w-lg border-t border-line/80 pt-4 text-sm leading-relaxed text-muted"
             >
               {a1('heritageNote')}
             </p>
 
             <div data-act1-fade className="flex flex-wrap items-center gap-3.5 pt-1">
               <Magnetic>
-                <Button
-                  size="lg"
-                  onClick={toggleEclipse}
-                  icon={<Sparkles className="size-4" aria-hidden />}
+                <Link
+                  href="/today"
+                  className={buttonClasses({ variant: 'primary', size: 'lg' })}
+                  onClick={() => feedback.play('tap')}
                 >
-                  {a1('partEclipse')}
-                </Button>
+                  {nt('live')}
+                  <ArrowRight className="size-4" aria-hidden />
+                </Link>
               </Magnetic>
               <Link
                 href="/numerology"
@@ -441,54 +428,52 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
                 onClick={() => feedback.play('tap')}
               >
                 {t('ctaPrimary')}
-                <ArrowRight className="size-4" aria-hidden />
               </Link>
             </div>
 
-            {/* Threshold Kolam + Scrub Control cleanly docked under left column on desktop */}
-            <div
+            {/* Interactive Dawn Threshold Kolam Showcase (8 authentic Tamil patterns with smooth draw) */}
+            <button
+              type="button"
               data-act1-fade
-              className="chola-bevel-sm flex max-w-lg items-center gap-4 border border-line bg-surface/80 px-4 py-3"
+              onClick={cycleKolam}
+              className="group chola-bevel-sm flex w-full max-w-md cursor-pointer items-center gap-4 border border-line bg-surface/80 px-4 py-3 text-left transition-[border-color,background-color,transform] duration-200 hover:border-gold/70 hover:bg-surface-strong active:scale-[0.99]"
             >
-              <div className="w-14 shrink-0" style={{ opacity: 0.4 + dawn * 0.6 }}>
+              <div className="size-14 shrink-0">
                 <SikkuKolam
-                  size={5}
-                  kind="diamond"
-                  seed={108}
-                  progress={Math.max(0.25, dawn)}
+                  pattern={activeKolam.options.pattern}
+                  size={activeKolam.options.size}
+                  seed={activeKolam.options.seed}
                   kaaviAccent
                   strokeWidth={1.6}
-                  className="h-auto w-full text-kolam"
+                  className="size-full text-kolam"
                 />
               </div>
-              <div className="min-w-0 flex-1 space-y-2">
-                <div className="flex items-center justify-between gap-2 font-mono text-[0.65rem] tracking-[0.14em] text-ink-soft uppercase lang-ta:font-sans lang-ta:text-xs lang-ta:normal-case">
-                  <span className="truncate">{a1('totality')}</span>
-                  <span className="text-gold-bright">{pct}%</span>
-                  <span className="truncate">{a1('firstLight')}</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={pct}
-                  aria-label={a1('partEclipse')}
-                  onChange={(e) => setManualDawn(Number(e.target.value) / 100)}
-                  className="h-1.5 w-full cursor-ew-resize accent-gold"
-                />
+              <div className="min-w-0 flex-1">
+                <p className="font-mono text-[0.62rem] tracking-[0.18em] text-gold uppercase">
+                  {toTamilNumerals(kolamIdx + 1)} / {toTamilNumerals(KOLAM_PRESETS.length)} · KOLAM
+                </p>
+                <p className="mt-0.5 truncate font-display text-lg text-ink">
+                  {locale === 'ta' ? activeKolam.nameTa : activeKolam.nameEn}{' '}
+                  <span className="font-tamil-serif text-sm text-muted">
+                    · {locale === 'ta' ? activeKolam.nameEn : activeKolam.nameTa}
+                  </span>
+                </p>
               </div>
-            </div>
+              <RefreshCw
+                className="size-4 shrink-0 text-gold/70 transition-transform duration-500 group-hover:rotate-90 group-hover:text-gold-bright"
+                aria-hidden
+              />
+            </button>
           </div>
 
-          {/* Right lane (top on phones): 3D WebGL Eclipse Stage Window + SVG Fallback */}
+          {/* Right lane (top on phones): Clear Frame for the Live 3D WebGL Surya */}
           <div className="order-1 mx-auto w-full max-w-[min(76vw,21rem)] lg:order-2 lg:col-span-6 lg:max-w-[30rem]">
             <div className="relative mx-auto aspect-square w-full select-none">
-              {/* Crisp 60-Naazhigai Brass Astrolabe Ring frames the live 3D WebGL Sun/Rahu */}
               <svg
                 viewBox="0 0 400 400"
                 fill="none"
                 aria-hidden
-                className="pointer-events-none absolute inset-0 size-full text-gold/70"
+                className="pointer-events-none absolute inset-0 size-full text-gold/65"
               >
                 <g
                   className={
@@ -531,43 +516,19 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
                 </g>
               </svg>
 
-              {/* Fallback 2D Eclipse (auto-hides once live 3D WebGL DirectorScene is active) */}
+              {/* High-res baked Surya portrait stands in seamlessly before WebGL boots or on reduced motion */}
               <div
                 className={cn(
-                  'absolute inset-0 transition-opacity duration-700',
+                  'absolute inset-[10%] flex items-center justify-center transition-opacity duration-700',
                   directorLive ? 'pointer-events-none opacity-0' : 'opacity-100',
                 )}
               >
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-[14%] rounded-full"
-                  style={{
-                    background:
-                      'radial-gradient(circle, #fff8e2 0%, #ffd28a 34%, #ff8c34 56%, transparent 74%)',
-                    filter: `blur(${(14 - dawn * 6).toFixed(1)}px)`,
-                    opacity: 0.78 + dawn * 0.22,
-                  }}
+                {/* eslint-disable-next-line @next/next/no-img-element -- static pre-baked portrait */}
+                <img
+                  src="/portraits/suriyan.webp"
+                  alt="Surya"
+                  className="size-full object-contain"
                 />
-                <button
-                  type="button"
-                  onClick={toggleEclipse}
-                  aria-label={a1('partEclipse')}
-                  className="absolute inset-[22%] cursor-pointer overflow-hidden rounded-full border-0 p-0"
-                  style={{
-                    background:
-                      'radial-gradient(circle at 38% 36%, #fffdf4 0%, #ffe097 26%, #ff8c34 68%, #9e350e 100%)',
-                  }}
-                >
-                  <span
-                    aria-hidden
-                    className="absolute -inset-px rounded-full"
-                    style={{
-                      background:
-                        'radial-gradient(circle at 46% 46%, #050406 66%, #130f1a 92%, #2b1c30 100%)',
-                      transform: `translate(${(dawn * 96).toFixed(1)}%, ${(-dawn * 28).toFixed(1)}%)`,
-                    }}
-                  />
-                </button>
               </div>
             </div>
           </div>
@@ -610,8 +571,10 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
 
               <div
                 key={activeGraha.id}
-                className="animate-[fade-up_420ms_cubic-bezier(0.23,1,0.32,1)_both] space-y-3 border-l-2 pl-5"
-                style={{ borderColor: activeWorld.accent }}
+                className="min-h-[11.5rem] animate-[fade-up_380ms_cubic-bezier(0.23,1,0.32,1)_both] space-y-3 border-t pt-5"
+                style={{
+                  borderColor: `color-mix(in oklab, ${activeWorld.accent} 45%, transparent)`,
+                }}
               >
                 <p
                   className="font-mono text-xs tracking-[0.18em] uppercase lang-ta:font-sans lang-ta:normal-case"
@@ -636,7 +599,7 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
                 </p>
               </div>
 
-              {/* 9 Graha Jump Pills (click to jump smoothly to any planet's scroll beat) */}
+              {/* 9 Graha Jump Pills */}
               <div role="tablist" aria-label={a2('eyebrow')} className="flex flex-wrap gap-1.5">
                 {grahas.map((g, i) => {
                   const gw = GRAHA_WORLDS[g.id];
@@ -689,7 +652,6 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
             {/* Right lane (top on phones): Clear Stage Window for the Flying 3D Director Planet */}
             <div className="order-1 mx-auto w-full max-w-[min(70vw,19rem)] lg:order-2 lg:col-span-6 lg:max-w-[30rem]">
               <div className="relative aspect-square">
-                {/* Fallback portrait shown only when WebGL DirectorScene is inactive/reduced */}
                 <div
                   className={cn(
                     'absolute inset-[10%] flex items-center justify-center transition-opacity duration-700',
@@ -710,74 +672,212 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
       </section>
 
       {/* =====================================================================
-          ACT III — MEASURE THE SKY (MADRAS 1869 · 3D PBR BRASS ASTROLABE)
+          ACT III — MEASURE THE SKY (MADRAS 1869 · CONTAINED 2.5D ENGRAVED BRASS DIAL)
          ===================================================================== */}
       <section
         id="act-3"
         ref={act3Ref}
-        className="relative flex min-h-[92svh] flex-col justify-center overflow-hidden bg-bg-deep py-20 sm:py-28"
+        className="relative overflow-hidden py-20 sm:py-28"
+        style={{
+          background: `radial-gradient(ellipse 66% 60% at ${(34 + daylight * 32).toFixed(0)}% 50%, rgb(201 150 66 / ${(0.07 + daylight * 0.12).toFixed(2)}), var(--nz-bg-deep) 74%)`,
+        }}
       >
         <Container size="wide" className="relative z-[2] space-y-12">
           <AdhishthanaRule numeral={a3('numeral')} label={a3('eyebrow')} />
 
           <div className="grid items-center gap-12 lg:grid-cols-12">
-            {/* Left lane (top on phones): Clear Stage Window for the 3D PBR Brass Astrolabe */}
-            <div className="mx-auto w-full max-w-[min(78vw,22rem)] lg:col-span-6 lg:max-w-[30rem]">
-              <div className="relative aspect-square">
-                {/* Subtle golden crosshair framing the 3D PBR BrassAstrolabe3D */}
+            {/* Left lane: Contained, Retina-Sharp Engraved Nachiarkoil Brass 60-Naazhigai Instrument */}
+            <div className="mx-auto w-full max-w-[min(90vw,28rem)] lg:col-span-6 lg:max-w-[31rem]">
+              <KuduFrame crown className="bg-surface/80 p-5 sm:p-8">
                 <svg
-                  viewBox="0 0 360 360"
+                  viewBox="0 0 400 400"
                   fill="none"
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 size-full text-gold/25"
+                  role="img"
+                  aria-label={a3('scrubLabel')}
+                  className="h-auto w-full select-none"
                 >
-                  <circle cx="180" cy="180" r="172" stroke="currentColor" strokeDasharray="3 7" />
-                  <line
-                    x1="180"
-                    y1="6"
-                    x2="180"
-                    y2="24"
-                    stroke="var(--nz-kungumam)"
-                    strokeWidth="1.5"
-                  />
-                </svg>
+                  <defs>
+                    <linearGradient id="act3BrassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#fff3d4" />
+                      <stop offset="38%" stopColor="#edc46e" />
+                      <stop offset="72%" stopColor="#c99642" />
+                      <stop offset="100%" stopColor="#5e3914" />
+                    </linearGradient>
+                    <radialGradient id="act3CopperGrad" cx="40%" cy="35%" r="65%">
+                      <stop offset="0%" stopColor="#e59a6a" />
+                      <stop offset="55%" stopColor="#9f4e2a" />
+                      <stop offset="100%" stopColor="#261108" />
+                    </radialGradient>
+                    <clipPath id="act3WaterClip">
+                      <circle cx="200" cy="200" r="56" />
+                    </clipPath>
+                  </defs>
 
-                {/* Fallback SVG Astrolabe when WebGL DirectorScene is off */}
-                {!directorLive && (
-                  <svg
-                    viewBox="0 0 360 360"
-                    fill="none"
-                    aria-hidden
-                    className="size-full"
+                  {/* Outer 60-Naazhigai Engraved Brass Ring (turns smoothly with scroll & slider) */}
+                  <g
                     style={{
-                      transform: `rotate(${-((naazhigai - 1) * 6)}deg)`,
-                      transition: 'transform 180ms ease-out',
+                      transformOrigin: '200px 200px',
+                      transform: `rotate(${-angleDeg}deg)`,
+                      transition: 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1)',
                     }}
                   >
-                    <circle cx="180" cy="180" r="154" stroke="#edc46e" strokeWidth="3.5" />
                     <circle
-                      cx="180"
-                      cy="180"
-                      r="112"
+                      cx="200"
+                      cy="200"
+                      r="184"
+                      stroke="url(#act3BrassGrad)"
+                      strokeWidth="3"
+                    />
+                    <circle
+                      cx="200"
+                      cy="200"
+                      r="168"
+                      stroke="url(#act3BrassGrad)"
+                      strokeOpacity="0.45"
+                      strokeWidth="1"
+                    />
+                    {TICKS_60.map((i) => {
+                      const major = i % 5 === 0;
+                      return (
+                        <line
+                          key={i}
+                          x1="200"
+                          y1="18"
+                          x2="200"
+                          y2={major ? 34 : 25}
+                          stroke={major ? '#edc46e' : '#c99642'}
+                          strokeOpacity={major ? 0.92 : 0.42}
+                          strokeWidth={major ? 1.7 : 0.85}
+                          transform={`rotate(${i * 6} 200 200)`}
+                        />
+                      );
+                    })}
+                    {HOUSE_NUMS.map((num, i) => {
+                      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+                      return (
+                        <text
+                          key={num}
+                          x={(200 + Math.cos(a) * 147).toFixed(2)}
+                          y={(200 + Math.sin(a) * 147).toFixed(2)}
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          fontSize="11"
+                          fill="#edc46e"
+                          className="font-tamil-serif"
+                        >
+                          {num}
+                        </text>
+                      );
+                    })}
+                  </g>
+
+                  {/* Middle 27-Nakshatra Star Ring */}
+                  <g
+                    style={{
+                      transformOrigin: '200px 200px',
+                      transform: `rotate(${(angleDeg * 0.28).toFixed(1)}deg)`,
+                      transition: 'transform 220ms ease-out',
+                    }}
+                  >
+                    <circle
+                      cx="200"
+                      cy="200"
+                      r="118"
                       stroke="#c99642"
-                      strokeOpacity="0.55"
-                      strokeWidth="1.5"
+                      strokeOpacity="0.4"
+                      strokeWidth="1"
                     />
-                    <circle
-                      cx="180"
-                      cy="180"
-                      r="60"
-                      fill="#9f4e2a"
-                      fillOpacity="0.35"
-                      stroke="#edc46e"
-                      strokeWidth="1.5"
-                    />
-                  </svg>
-                )}
-              </div>
+                    {STARS_27.map((i) => {
+                      const a = (i / 27) * Math.PI * 2 - Math.PI / 2;
+                      return (
+                        <circle
+                          key={i}
+                          cx={(200 + Math.cos(a) * 118).toFixed(2)}
+                          cy={(200 + Math.sin(a) * 118).toFixed(2)}
+                          r={i % 3 === 0 ? 2.3 : 1.4}
+                          fill="#f5d58c"
+                        />
+                      );
+                    })}
+                  </g>
+
+                  {/* Fixed zenith kumkum pointer */}
+                  <path d="M200 4 L206 16 L194 16 Z" fill="var(--nz-kungumam)" />
+
+                  {/* Central Copper Naazhi Vattil Water Bowl with animated fill level */}
+                  <circle
+                    cx="200"
+                    cy="200"
+                    r="62"
+                    fill="url(#act3CopperGrad)"
+                    stroke="#edc46e"
+                    strokeWidth="1.4"
+                  />
+                  <rect
+                    x="140"
+                    y={258 - (bowlFillPct / 100) * 112}
+                    width="120"
+                    height="120"
+                    fill="var(--nz-patina)"
+                    fillOpacity="0.42"
+                    clipPath="url(#act3WaterClip)"
+                  />
+                  <circle
+                    cx="200"
+                    cy="200"
+                    r="52"
+                    fill="none"
+                    stroke="#edc46e"
+                    strokeOpacity="0.32"
+                    strokeWidth="0.9"
+                    strokeDasharray="3 5"
+                  />
+                  <text
+                    x="200"
+                    y="194"
+                    textAnchor="middle"
+                    fill="#fff7e2"
+                    fontSize="30"
+                    className="font-tamil-serif"
+                  >
+                    {toTamilNumerals(naazhigai)}
+                  </text>
+                  <text
+                    x="200"
+                    y="218"
+                    textAnchor="middle"
+                    fill="#edc46e"
+                    fontSize="10.5"
+                    className="font-mono uppercase"
+                  >
+                    {naazhigai} / 60
+                  </text>
+                </svg>
+
+                {/* Interactive Naazhigai Scrub Bar */}
+                <div className="mt-5 space-y-2 border-t border-line pt-4">
+                  <div className="flex items-center justify-between gap-3 text-xs text-ink-soft">
+                    <span className="font-mono tracking-[0.14em] uppercase lang-ta:font-sans lang-ta:normal-case">
+                      {a3('dialHint', {
+                        n: naazhigai,
+                        period: nt(`sirupozhudhu.${period}`),
+                      })}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={1}
+                    max={60}
+                    value={naazhigai}
+                    aria-label={a3('scrubLabel')}
+                    onChange={(e) => setNaazhigai(Number(e.target.value))}
+                    className="h-1.5 w-full cursor-ew-resize accent-gold"
+                  />
+                </div>
+              </KuduFrame>
             </div>
 
-            {/* Right lane: Madras 1869 Thirukanitham Story + Live Scroll-Synced Naazhigai Meter */}
+            {/* Right lane: Madras 1869 Thirukanitham Story */}
             <div className="space-y-7 lg:col-span-6">
               <h2 className="font-display text-[clamp(2.3rem,4.8vw,4.4rem)] leading-[0.98] text-balance text-ink lang-ta:text-[clamp(1.85rem,3.6vw,3.1rem)] lang-ta:leading-[1.22]">
                 {a3('title')}
@@ -786,34 +886,26 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
                 {a3('body')}
               </p>
 
-              <div className="chola-bevel-sm space-y-3 border border-line bg-surface/80 p-5">
-                <div className="flex items-baseline justify-between gap-4">
-                  <span className="font-mono text-xs tracking-[0.16em] text-gold-bright uppercase lang-ta:font-sans lang-ta:normal-case">
-                    {a3('dialHint', {
-                      n: naazhigai,
-                      period: nt(`sirupozhudhu.${period}`),
-                    })}
-                  </span>
-                  <span className="font-tamil-serif text-2xl text-gold">
-                    {toTamilNumerals(naazhigai)} / ௬௦
-                  </span>
+              <dl className="grid grid-cols-3 border-y border-line py-5">
+                <div className="space-y-1 pr-3">
+                  <dt className="font-mono text-[0.65rem] tracking-[0.16em] text-muted uppercase">
+                    1 Naazhigai
+                  </dt>
+                  <dd className="font-display text-2xl text-gold-bright sm:text-3xl">24 min</dd>
                 </div>
-                <input
-                  type="range"
-                  min={1}
-                  max={60}
-                  value={naazhigai}
-                  aria-label={a3('scrubLabel')}
-                  onChange={(e) => {
-                    const v = Number(e.target.value);
-                    setNaazhigai(v);
-                    useDirectorStore.getState().setTarget({
-                      astrolabeAngle: ((v - 1) / 60) * Math.PI * 2,
-                    });
-                  }}
-                  className="h-1.5 w-full cursor-ew-resize accent-gold"
-                />
-              </div>
+                <div className="space-y-1 border-x border-line px-3">
+                  <dt className="font-mono text-[0.65rem] tracking-[0.16em] text-muted uppercase">
+                    1 Day
+                  </dt>
+                  <dd className="font-display text-2xl text-ink sm:text-3xl">60 · ௬௦</dd>
+                </div>
+                <div className="space-y-1 pl-3">
+                  <dt className="font-mono text-[0.65rem] tracking-[0.16em] text-muted uppercase">
+                    Madras
+                  </dt>
+                  <dd className="font-display text-2xl text-ink sm:text-3xl">1869</dd>
+                </div>
+              </dl>
 
               <div className="flex flex-wrap gap-3.5">
                 <Link

@@ -286,7 +286,7 @@ export function NumerologyTool({
                 </label>
 
                 {isTamil && (
-                  <label className="block space-y-2 border-l-2 border-gold/60 pl-4">
+                  <label className="block space-y-2 border-t border-line pt-4">
                     <span className="block text-sm text-ink">{t('readAs')}</span>
                     <input
                       value={spelling}

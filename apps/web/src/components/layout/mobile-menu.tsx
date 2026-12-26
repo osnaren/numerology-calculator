@@ -1,88 +1,129 @@
 'use client';
 
-import { gsap, useGSAP, useReducedMotion } from '@naazhi/motion';
-import { IconButton, Kolam } from '@naazhi/ui';
+import { toTamilNumerals } from '@naazhi/i18n';
+import { cn, IconButton, SikkuKolam } from '@naazhi/ui';
 import { Menu, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { Link, usePathname } from '@/i18n/navigation';
 import { useFeedback } from '@/lib/settings/use-feedback';
 import { LocaleSwitch } from './locale-switch';
 
-/** Full-screen menu for phones and tablets, with a staggered reveal. */
+/**
+ * Smooth, Radix-backed mobile sanctum drawer with GPU-accelerated enter AND exit transitions,
+ * portal to `document.body`, keyboard focus trap, staggered link reveal, and Tamil numeral indices.
+ */
 export function MobileMenu({ links }: { links: { href: string; label: string }[] }) {
   const t = useTranslations('nav');
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const panel = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
   const feedback = useFeedback();
 
-  // Close the menu after navigating: adjust state during render when the path changes.
+  // Close smoothly when navigating to a new route
   const [openedAt, setOpenedAt] = useState(pathname);
   if (openedAt !== pathname) {
     setOpenedAt(pathname);
     if (open) setOpen(false);
   }
-  useEffect(() => {
-    document.documentElement.style.overflow = open ? 'hidden' : '';
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
-
-  useGSAP(
-    () => {
-      if (!open || reduced || !panel.current) return;
-      gsap.from(panel.current.querySelectorAll('[data-item]'), {
-        y: 40,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.06,
-        ease: 'expo.out',
-      });
-    },
-    { dependencies: [open, reduced], scope: panel },
-  );
 
   return (
     <div className="lg:hidden">
-      <IconButton
-        label={open ? t('close') : t('menu')}
-        aria-expanded={open}
-        onClick={() => {
+      <Sheet
+        open={open}
+        onOpenChange={(next) => {
           feedback.play('tap');
-          setOpen((o) => !o);
+          setOpen(next);
         }}
       >
-        {open ? <X className="size-5" /> : <Menu className="size-5" />}
-      </IconButton>
-      {open && (
-        <div
-          ref={panel}
-          className="fixed inset-0 top-16 z-30 flex flex-col justify-between overflow-y-auto bg-bg px-6 pt-8 pb-10 sm:top-18"
-        >
-          <nav aria-label={t('primary')}>
-            <ul className="space-y-1">
-              {links.map((l) => (
-                <li key={l.href} data-item>
-                  <Link
-                    href={l.href}
-                    className="block border-b border-line py-4 font-display text-4xl text-ink transition-colors hover:text-gold lang-ta:text-3xl"
+        <SheetTrigger asChild>
+          <IconButton label={open ? t('close') : t('menu')} active={open}>
+            <Menu className="size-5" />
+          </IconButton>
+        </SheetTrigger>
+
+        <SheetContent>
+          {/* Top bar matching header height */}
+          <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-6 sm:h-18">
+            <SheetTitle className="font-mono text-[0.72rem] tracking-[0.22em] text-gold uppercase lang-ta:font-sans lang-ta:text-xs lang-ta:normal-case">
+              {t('menu')}
+            </SheetTitle>
+            <SheetDescription className="sr-only">{t('primary')}</SheetDescription>
+            <SheetClose asChild>
+              <IconButton label={t('close')} active>
+                <X className="size-5" />
+              </IconButton>
+            </SheetClose>
+          </div>
+
+          {/* Scrollable link list with crisp staggered CSS reveals */}
+          <nav
+            aria-label={t('primary')}
+            className="flex-1 overflow-y-auto overscroll-contain px-6 py-6"
+          >
+            <ul className="border-t border-line">
+              {links.map((l, idx) => {
+                const isActive = pathname === l.href || pathname.startsWith(`${l.href}/`);
+                return (
+                  <li
+                    key={l.href}
+                    style={{
+                      animation: `fade-up 240ms cubic-bezier(0.23, 1, 0.32, 1) ${25 + idx * 22}ms both`,
+                    }}
+                    className="border-b border-line"
                   >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
+                    <Link
+                      href={l.href}
+                      onClick={() => {
+                        feedback.play('tap');
+                        setOpen(false);
+                      }}
+                      className={cn(
+                        'flex items-center justify-between py-3.5 transition-[color,transform] duration-150 active:scale-[0.98]',
+                        isActive ? 'text-gold-bright' : 'text-ink hover:text-gold-bright',
+                      )}
+                    >
+                      <span className="flex items-center gap-3.5">
+                        <span className="w-6 font-tamil-serif text-sm text-gold/75">
+                          {toTamilNumerals(idx + 1)}
+                        </span>
+                        <span className="font-display text-3xl leading-tight lang-ta:text-2xl">
+                          {l.label}
+                        </span>
+                      </span>
+                      {isActive && (
+                        <span
+                          aria-hidden
+                          className="size-2 rotate-45 bg-kungumam shadow-[0_0_8px_var(--nz-kungumam)]"
+                        />
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </nav>
-          <div data-item className="flex items-center justify-between">
+
+          {/* Bottom bar: Language switch + animated Sikku Kolam */}
+          <div className="flex shrink-0 items-center justify-between border-t border-line bg-bg-deep/85 px-6 py-4">
             <LocaleSwitch />
-            <Kolam className="size-14 opacity-60" />
+            <SikkuKolam
+              pattern="lotus"
+              size={5}
+              seed={216}
+              kaaviAccent
+              className="size-12 text-gold-bright opacity-85"
+            />
           </div>
-        </div>
-      )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

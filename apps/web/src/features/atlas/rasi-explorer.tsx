@@ -61,7 +61,10 @@ export function RasiExplorer({ rasis }: { rasis: readonly RasiPreviewItem[] }) {
           </OlaiSurface>
         </div>
 
-        <KuduFrame crown className="space-y-5 lg:col-span-5">
+        <KuduFrame
+          crown
+          className="flex min-h-[21rem] flex-col justify-between space-y-5 lg:col-span-5"
+        >
           <p className="font-mono text-xs tracking-[0.18em] text-gold-bright uppercase lang-ta:font-sans lang-ta:normal-case">
             {active.element} · {active.modality}
           </p>

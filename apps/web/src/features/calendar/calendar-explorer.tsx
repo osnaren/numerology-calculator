@@ -173,7 +173,10 @@ export function CalendarExplorer({
             </OlaiSurface>
           </div>
 
-          <KuduFrame crown className="space-y-5 lg:col-span-5">
+          <KuduFrame
+            crown
+            className="flex min-h-[16.5rem] flex-col justify-between space-y-5 lg:col-span-5"
+          >
             <p className="font-mono text-xs tracking-[0.18em] text-gold-bright uppercase">
               {activeBhava.sanskrit} · {toTamilNumerals(activeBhava.number)}
             </p>

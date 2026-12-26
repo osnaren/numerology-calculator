@@ -2,11 +2,12 @@
 
 import type { GrahaId } from '@naazhi/core';
 import { getLenis, useReducedMotion } from '@naazhi/motion';
-import { GRAHA_WORLDS, SikkuKolam } from '@naazhi/ui';
-import { ArrowUp } from 'lucide-react';
-import { useState } from 'react';
+import { GRAHA_WORLDS } from '@naazhi/ui';
+import { ArrowUp, Pause, Play, Sparkles } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { useFeedback } from '@/lib/settings/use-feedback';
+import { CORRIDOR_KOLAMS, KolamFloorCanvas } from './kolam-floor-canvas';
 
 const TAMIL_MONTH_MARQUEE = [
   { ta: 'சித்திரை', en: 'Chithirai' },
@@ -23,113 +24,196 @@ const TAMIL_MONTH_MARQUEE = [
   { ta: 'பங்குனி', en: 'Panguni' },
 ] as const;
 
+/**
+ * Nine Grahas with distinct elliptical semi-axes (percent of stage width/height), orbital speeds
+ * (radians/sec), tilt offsets, and visual sizes. Each genuinely revolves behind (z:1) and in front
+ * of (z:4) the monumental `நாழி · Naazhi` wordmark.
+ */
 const ORBITING_GRAHAS: readonly {
   readonly id: GrahaId;
   readonly en: string;
   readonly ta: string;
-  readonly rx: number;
-  readonly ry: number;
-  readonly duration: number;
-  readonly startDeg: number;
+  readonly rxPct: number;
+  readonly ryPct: number;
+  readonly speed: number;
+  readonly phase: number;
   readonly size: number;
 }[] = [
   {
     id: 'suriyan',
     en: 'Surya',
     ta: 'சூரியன்',
-    rx: 220,
-    ry: 54,
-    duration: 28,
-    startDeg: 18,
-    size: 11,
+    rxPct: 24,
+    ryPct: 20,
+    speed: 0.24,
+    phase: 0.3,
+    size: 12,
   },
   {
     id: 'chandran',
     en: 'Chandra',
     ta: 'சந்திரன்',
-    rx: 270,
-    ry: 68,
-    duration: 34,
-    startDeg: 95,
-    size: 9,
+    rxPct: 29,
+    ryPct: 25,
+    speed: 0.31,
+    phase: 1.5,
+    size: 9.5,
   },
   {
     id: 'sevvai',
     en: 'Sevvai',
     ta: 'செவ்வாய்',
-    rx: 320,
-    ry: 82,
-    duration: 40,
-    startDeg: 168,
+    rxPct: 33,
+    ryPct: 30,
+    speed: 0.21,
+    phase: 2.8,
+    size: 9,
+  },
+  {
+    id: 'budhan',
+    en: 'Budha',
+    ta: 'புதன்',
+    rxPct: 36,
+    ryPct: 33,
+    speed: 0.36,
+    phase: 4.1,
     size: 8.5,
   },
-  { id: 'budhan', en: 'Budha', ta: 'புதன்', rx: 365, ry: 94, duration: 31, startDeg: 245, size: 8 },
-  { id: 'guru', en: 'Guru', ta: 'குரு', rx: 415, ry: 108, duration: 48, startDeg: 312, size: 12 },
+  { id: 'guru', en: 'Guru', ta: 'குரு', rxPct: 40, ryPct: 37, speed: 0.16, phase: 5.2, size: 13 },
   {
     id: 'sukran',
     en: 'Sukra',
     ta: 'சுக்கிரன்',
-    rx: 460,
-    ry: 120,
-    duration: 38,
-    startDeg: 52,
-    size: 9.5,
+    rxPct: 42,
+    ryPct: 40,
+    speed: 0.26,
+    phase: 0.9,
+    size: 10,
   },
-  { id: 'sani', en: 'Sani', ta: 'சனி', rx: 510, ry: 132, duration: 58, startDeg: 204, size: 11 },
-  { id: 'rahu', en: 'Rahu', ta: 'ராகு', rx: 550, ry: 142, duration: 46, startDeg: 132, size: 8.5 },
+  { id: 'sani', en: 'Sani', ta: 'சனி', rxPct: 45, ryPct: 43, speed: 0.13, phase: 3.4, size: 11.5 },
+  { id: 'rahu', en: 'Rahu', ta: 'ராகு', rxPct: 47, ryPct: 46, speed: -0.18, phase: 2.1, size: 9 },
   {
     id: 'kethu',
     en: 'Kethu',
     ta: 'கேது',
-    rx: 550,
-    ry: 142,
-    duration: 46,
-    startDeg: 312,
-    size: 8.5,
+    rxPct: 47,
+    ryPct: 46,
+    speed: -0.18,
+    phase: 5.24,
+    size: 9,
   },
 ];
 
-const SPARKS = [
-  { left: '12%', delay: '0s', dur: '5.2s' },
-  { left: '24%', delay: '1.3s', dur: '6.4s' },
-  { left: '38%', delay: '0.6s', dur: '4.8s' },
-  { left: '51%', delay: '2.1s', dur: '5.8s' },
-  { left: '66%', delay: '0.9s', dur: '6.2s' },
-  { left: '78%', delay: '1.8s', dur: '5.1s' },
-  { left: '88%', delay: '2.6s', dur: '6.0s' },
-] as const;
-
-/**
- * Showstopping animated Tamil Sanctum Footer Stage:
- *  - Counter-drifting 12 Tamil Solar Months celestial marquee
- *  - Sculpted metallic bronze-gold `நாழி · NAAZHI` monument with interactive letter glow
- *  - 9 smoothly orbiting luminous Graha planets tracing golden celestial arcs (clickable!)
- *  - Layered Chola Temple Horizon (Brihadisvara Vimana + Gopuram + Kaveri shimmer + rising sparks)
- *  - Interactive tap-to-weave closing Sikku Kolam seal + Back-to-Dawn button
- */
 export function SanctumFooterStage({
   locale,
-  brandName,
+  skyLabel,
   backToTopLabel,
   kolamLabel,
+  pauseMotionLabel,
+  resumeMotionLabel,
 }: {
   locale: 'en' | 'ta';
-  brandName: string;
+  skyLabel: string;
   backToTopLabel: string;
   kolamLabel: string;
+  pauseMotionLabel: string;
+  resumeMotionLabel: string;
 }) {
   const reduced = useReducedMotion();
   const feedback = useFeedback();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const planetRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+
   const [hoveredGraha, setHoveredGraha] = useState<GrahaId | null>(null);
-  const [kolamSeed, setKolamSeed] = useState(108);
+  const [kolamIdx, setKolamIdx] = useState(0);
+  const [motionPaused, setMotionPaused] = useState(false);
 
   const hoveredInfo = ORBITING_GRAHAS.find((g) => g.id === hoveredGraha) ?? null;
+  const activeCorridor = CORRIDOR_KOLAMS[kolamIdx % CORRIDOR_KOLAMS.length]!;
+  const motionIsPaused = reduced || motionPaused;
+  const hoveredRef = useRef<GrahaId | null>(null);
+  useEffect(() => {
+    hoveredRef.current = hoveredGraha;
+  }, [hoveredGraha]);
+
+  const nextKolam = useCallback(() => {
+    setKolamIdx((i) => (i + 1) % CORRIDOR_KOLAMS.length);
+  }, []);
+
+  // True continuous 3D-projected elliptical orbital revolutions around the wordmark
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    let inView = true;
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 },
+    );
+    io.observe(stage);
+
+    let elapsed = 0;
+    let lastTime = performance.now();
+    let rafId = 0;
+
+    const positionPlanets = (t: number) => {
+      const rect = stage.getBoundingClientRect();
+      const hw = rect.width * 0.5;
+      const hh = rect.height * 0.5;
+
+      for (let i = 0; i < ORBITING_GRAHAS.length; i++) {
+        const el = planetRefs.current[i];
+        if (!el) continue;
+        const g = ORBITING_GRAHAS[i]!;
+        const theta = g.phase + t * g.speed;
+        const x = Math.cos(theta) * (hw * (g.rxPct / 50));
+        const y = Math.sin(theta) * (hh * (g.ryPct / 50));
+        // sin(theta) in -1..1 represents depth: -1 = far behind text, +1 = near in front of text
+        const depth = Math.sin(theta);
+        const isHovered = hoveredRef.current === g.id;
+        const scale = isHovered ? 1.55 : 0.76 + (depth + 1) * 0.25;
+        const opacity = isHovered ? 1 : 0.45 + (depth + 1) * 0.275;
+
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        el.style.opacity = opacity.toFixed(3);
+        el.style.zIndex = depth >= 0 || isHovered ? '4' : '1';
+      }
+    };
+
+    positionPlanets(0);
+
+    if (motionIsPaused) {
+      return () => io.disconnect();
+    }
+
+    const tick = (now: number) => {
+      rafId = requestAnimationFrame(tick);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      if (!inView) return;
+      // Gently slow revolution while a visitor hovers a planet to inspect it
+      elapsed += hoveredRef.current ? dt * 0.22 : dt;
+      positionPlanets(elapsed);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      io.disconnect();
+    };
+  }, [motionIsPaused]);
 
   const scrollTop = () => {
     feedback.play('whoosh');
+    if (reduced) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
     const lenis = getLenis();
     if (lenis) {
-      lenis.scrollTo(0, { duration: 1.4 });
+      lenis.scrollTo(0, { duration: 1.3 });
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -144,233 +228,181 @@ export function SanctumFooterStage({
       >
         <div
           className={
-            reduced
+            motionIsPaused
               ? 'flex flex-wrap justify-center gap-6 px-4'
               : 'animate-marquee-left flex w-max items-center gap-8'
           }
         >
-          {[...TAMIL_MONTH_MARQUEE, ...(reduced ? [] : TAMIL_MONTH_MARQUEE)].map((m, idx) => (
-            <span
-              key={`${m.en}-${idx}`}
-              className="inline-flex items-center gap-3 text-xs whitespace-nowrap"
-            >
-              <span className="size-1 rotate-45 bg-kungumam" />
-              <span className="font-tamil-serif text-sm text-gold-bright/90">{m.ta}</span>
-              <span className="font-mono tracking-[0.18em] text-muted uppercase">{m.en}</span>
-            </span>
-          ))}
+          {[...TAMIL_MONTH_MARQUEE, ...(motionIsPaused ? [] : TAMIL_MONTH_MARQUEE)].map(
+            (m, idx) => (
+              <span
+                key={`${m.en}-${idx}`}
+                className="inline-flex items-center gap-3 text-xs whitespace-nowrap"
+              >
+                <span className="size-1 rotate-45 bg-kungumam" />
+                <span className="font-tamil-serif text-sm text-gold-bright/90">{m.ta}</span>
+                <span className="font-mono tracking-[0.18em] text-muted uppercase">{m.en}</span>
+              </span>
+            ),
+          )}
         </div>
       </div>
 
-      {/* 2. Monumental Dark Sanctum Stage: Orbiting 9 Grahas + Sculpted NAAZHI + Temple Horizon */}
+      {/* 2. Orbital Sanctum Stage: 9 Revolving Grahas + Seamless Sculpted Wordmark */}
       <div
-        className="relative flex min-h-[26rem] flex-col items-center justify-between overflow-hidden px-4 pt-12 pb-6 sm:min-h-[32rem] sm:pt-16"
+        className="relative flex flex-col items-center justify-between overflow-hidden pt-12 sm:pt-16"
         style={{
           background:
-            'radial-gradient(ellipse 75% 65% at 50% 44%, rgb(201 150 66 / 0.14), #060504 72%)',
+            'radial-gradient(ellipse 74% 62% at 50% 38%, rgb(201 150 66 / 0.14), #060504 72%)',
         }}
       >
-        {/* Subtle rising golden lamp sparks / sanctum fireflies */}
         {!reduced && (
-          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-            {SPARKS.map((sp, i) => (
-              <span
-                key={i}
-                className="absolute bottom-14 size-1 rounded-full bg-gold-bright/75 shadow-[0_0_8px_var(--nz-gold-bright)]"
-                style={{
-                  left: sp.left,
-                  animation: `float ${sp.dur} ease-in-out ${sp.delay} infinite`,
-                  opacity: 0.45 + (i % 3) * 0.18,
-                }}
-              />
-            ))}
+          <div className="relative z-[5] mb-3 flex w-full max-w-6xl justify-end px-4 sm:px-6">
+            <button
+              type="button"
+              aria-pressed={motionPaused}
+              onClick={() => {
+                setMotionPaused((p) => !p);
+                feedback.play('toggle');
+              }}
+              className="chola-bevel-sm inline-flex cursor-pointer items-center gap-2 border border-line bg-bg/75 px-3 py-1.5 font-mono text-[0.65rem] tracking-[0.16em] text-ink-soft uppercase backdrop-blur-sm transition-colors hover:border-gold hover:text-gold-bright lang-ta:font-sans lang-ta:text-xs lang-ta:normal-case"
+            >
+              {motionPaused ? (
+                <Play className="size-3" aria-hidden />
+              ) : (
+                <Pause className="size-3" aria-hidden />
+              )}
+              {motionPaused ? resumeMotionLabel : pauseMotionLabel}
+            </button>
           </div>
         )}
 
-        {/* Interactive Orbiting 9-Graha Celestial Dome */}
-        <div className="relative z-[2] flex w-full max-w-6xl flex-col items-center justify-center py-6 sm:py-10">
-          {/* Concentric Golden Orbital Arcs + Animated Graha Orbs */}
+        {/* True 3D Depth-Sorted Elliptical Orbital Stage */}
+        <div
+          ref={stageRef}
+          className="relative flex min-h-[17rem] w-full max-w-6xl items-center justify-center px-4 sm:min-h-[21rem]"
+        >
+          {/* Delicate Golden Orbital Tracks */}
           <svg
             viewBox="0 0 1200 340"
             fill="none"
-            className="pointer-events-none absolute inset-0 m-auto h-auto w-full max-w-[74rem] overflow-visible"
+            className="pointer-events-none absolute inset-0 m-auto h-full w-full max-w-[74rem] overflow-visible"
             aria-hidden
           >
             <g stroke="var(--nz-gold)" strokeOpacity="0.14" strokeWidth="0.9">
-              <ellipse cx="600" cy="170" rx="220" ry="54" />
-              <ellipse cx="600" cy="170" rx="320" ry="82" strokeDasharray="3 6" />
-              <ellipse cx="600" cy="170" rx="415" ry="108" />
-              <ellipse cx="600" cy="170" rx="510" ry="132" strokeDasharray="2 7" />
-              <ellipse cx="600" cy="170" rx="550" ry="142" strokeOpacity="0.08" />
+              <ellipse cx="600" cy="170" rx="285" ry="68" />
+              <ellipse cx="600" cy="170" rx="395" ry="102" strokeDasharray="3 6" />
+              <ellipse cx="600" cy="170" rx="480" ry="126" />
+              <ellipse
+                cx="600"
+                cy="170"
+                rx="560"
+                ry="152"
+                strokeDasharray="2 7"
+                strokeOpacity="0.1"
+              />
             </g>
           </svg>
 
-          {/* Interactive Orbiting Planet Nodes */}
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            {ORBITING_GRAHAS.map((g, idx) => {
-              const world = GRAHA_WORLDS[g.id];
-              const rad = (g.startDeg * Math.PI) / 180;
-              // Static graceful ellipse spread across the viewport width, smoothly bobbing
-              const xPct = 50 + Math.cos(rad) * (g.rx / 12.2);
-              const yPct = 50 + Math.sin(rad) * (g.ry / 3.6);
-              return (
-                <Link
-                  key={g.id}
-                  href={`/grahas/${g.id}`}
-                  aria-label={locale === 'ta' ? g.ta : g.en}
-                  onMouseEnter={() => {
-                    setHoveredGraha(g.id);
-                    feedback.play('veenaPluck', { pitch: (idx % 5) * 2 });
-                  }}
-                  onMouseLeave={() => setHoveredGraha(null)}
-                  onFocus={() => setHoveredGraha(g.id)}
-                  onBlur={() => setHoveredGraha(null)}
-                  className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-full p-2 transition-transform duration-300 hover:scale-150 focus-visible:scale-150"
-                  style={{
-                    left: `${xPct.toFixed(1)}%`,
-                    top: `${yPct.toFixed(1)}%`,
-                    animation: reduced
-                      ? undefined
-                      : `float ${(5 + (idx % 4) * 1.4).toFixed(1)}s ease-in-out ${(idx * 0.45).toFixed(2)}s infinite`,
-                  }}
-                >
-                  <span
-                    className="block rounded-full transition-shadow duration-300"
-                    style={{
-                      width: g.size,
-                      height: g.size,
-                      background: `radial-gradient(circle at 32% 32%, #fff8eb, ${world.accent} 65%, ${world.bg} 100%)`,
-                      boxShadow: `0 0 16px ${world.accent}, 0 0 28px ${world.glow}`,
-                    }}
-                  />
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* Sculpted Metallic Bronze-Gold Monumental Wordmark */}
-          <div className="relative z-[3] flex flex-col items-center text-center select-none">
-            <p className="mb-2 font-mono text-[0.68rem] tracking-[0.26em] text-gold/80 uppercase lang-ta:font-sans lang-ta:normal-case">
-              {hoveredInfo
-                ? `${hoveredInfo.ta} · ${hoveredInfo.en}`
-                : locale === 'ta'
-                  ? 'வானமும் காலமும் · நவகிரக சுற்று'
-                  : 'NINE LIGHTS · ONE LIVING SKY'}
-            </p>
-            <div className="flex flex-wrap items-baseline justify-center gap-x-5">
-              <span
-                className="font-tamil-serif text-[clamp(4.4rem,14vw,12rem)] leading-[0.88] font-semibold tracking-normal text-transparent transition-[filter] duration-500 hover:brightness-115"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(172deg, #fff5dc 0%, #edc46e 28%, #c99642 56%, #593514 86%, #1f140a 100%)',
-                  WebkitBackgroundClip: 'text',
-                  backgroundClip: 'text',
-                  filter: 'drop-shadow(0 12px 34px rgb(201 150 66 / 0.22))',
+          {/* Revolving Interactive 9-Graha Orbs (pass behind z:1 & in front z:4 of wordmark!) */}
+          {ORBITING_GRAHAS.map((g, idx) => {
+            const world = GRAHA_WORLDS[g.id];
+            return (
+              <Link
+                key={g.id}
+                ref={(node) => {
+                  planetRefs.current[idx] = node;
                 }}
+                href={`/grahas/${g.id}`}
+                aria-label={locale === 'ta' ? g.ta : g.en}
+                onMouseEnter={() => {
+                  setHoveredGraha(g.id);
+                  feedback.play('veenaPluck', { pitch: (idx % 5) * 2 });
+                }}
+                onMouseLeave={() => setHoveredGraha(null)}
+                onFocus={() => setHoveredGraha(g.id)}
+                onBlur={() => setHoveredGraha(null)}
+                className="absolute top-1/2 left-1/2 -m-3 rounded-full p-2 will-change-transform focus-visible:outline-2"
+              >
+                <span
+                  className="block rounded-full"
+                  style={{
+                    width: g.size,
+                    height: g.size,
+                    background: `radial-gradient(circle at 32% 32%, #fff8eb, ${world.accent} 65%, ${world.bg} 100%)`,
+                    boxShadow: `0 0 16px ${world.accent}, 0 0 28px ${world.glow}`,
+                  }}
+                />
+              </Link>
+            );
+          })}
+
+          {/* 3D Spherical Planetary Alternating Wordmark (நாழி ↔ Naazhi on opposite hemispheres!) */}
+          <div
+            data-celestial-motion={motionIsPaused ? 'paused' : 'running'}
+            className="sanctum-sphere-stage relative z-[2] flex flex-col items-center text-center select-none"
+          >
+            <p className="mb-3 font-mono text-[0.68rem] tracking-[0.26em] text-gold/85 uppercase lang-ta:font-sans lang-ta:text-xs lang-ta:normal-case">
+              {hoveredInfo ? `${hoveredInfo.ta} · ${hoveredInfo.en}` : skyLabel}
+            </p>
+
+            <div className="sanctum-sphere-rotor min-h-[5.5rem] min-w-[14rem] sm:min-h-[10.5rem] sm:min-w-[26rem]">
+              <span
+                lang="ta"
+                className="sanctum-sphere-face sanctum-sphere-face-front font-tamil-serif text-[clamp(4.8rem,14vw,11.5rem)] leading-[0.94] font-semibold tracking-normal text-transparent"
               >
                 நாழி
               </span>
-              {locale === 'en' && (
-                <span
-                  className="font-display text-[clamp(3.6rem,11vw,9.5rem)] leading-[0.88] tracking-[-0.03em] text-transparent"
-                  style={{
-                    backgroundImage:
-                      'linear-gradient(172deg, #f2e8d5 0%, #c99642 45%, #3d240f 92%)',
-                    WebkitBackgroundClip: 'text',
-                    backgroundClip: 'text',
-                  }}
-                >
-                  {brandName}
-                </span>
-              )}
+              <span
+                lang="en"
+                className="sanctum-sphere-face sanctum-sphere-face-back font-display text-[clamp(4.2rem,12vw,10rem)] leading-[0.94] tracking-[-0.03em] text-transparent"
+              >
+                Naazhi
+              </span>
             </div>
-          </div>
-
-          {/* Interactive Kolam Seal + Return to Dawn Brass Crest */}
-          <div className="relative z-[4] mt-12 flex flex-wrap items-center justify-center gap-5">
-            <button
-              type="button"
-              onClick={() => {
-                setKolamSeed((s) => s + 27);
-                feedback.play('kolamDraw');
-              }}
-              className="group chola-bevel-sm inline-flex cursor-pointer items-center gap-3 border border-line-strong bg-bg/75 px-4 py-2 text-xs text-ink-soft backdrop-blur-sm transition-[border-color,color,transform] duration-200 hover:border-gold hover:text-gold-bright active:scale-[0.97]"
-            >
-              <SikkuKolam
-                size={3}
-                kind="diamond"
-                seed={kolamSeed}
-                kaaviAccent
-                strokeWidth={1.6}
-                className="size-8 text-kolam transition-transform duration-500 group-hover:rotate-45"
-              />
-              <span>{kolamLabel}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={scrollTop}
-              className="chola-bevel-sm inline-flex cursor-pointer items-center gap-2 border border-gold/55 bg-gold/12 px-4 py-2.5 font-mono text-[0.7rem] tracking-[0.16em] text-gold-bright uppercase transition-[background-color,border-color,transform] duration-200 hover:border-gold-bright hover:bg-gold/22 active:scale-[0.96] lang-ta:font-sans lang-ta:text-xs lang-ta:normal-case"
-            >
-              <ArrowUp className="size-3.5" aria-hidden />
-              {backToTopLabel}
-            </button>
           </div>
         </div>
 
-        {/* 3. Layered Chola Temple Horizon Skyline + Shimmering Kaveri Reflection */}
-        <svg
-          viewBox="0 0 1440 150"
-          preserveAspectRatio="none"
-          fill="none"
-          aria-hidden
-          className="pointer-events-none relative z-[1] -mx-4 mt-2 h-24 w-[calc(100%+2rem)] sm:h-32"
-        >
-          {/* Distant golden twilight glow along horizon */}
-          <defs>
-            <linearGradient id="templeSkyGlow" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#edc46e" stopOpacity="0.14" />
-              <stop offset="70%" stopColor="#161210" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#060504" stopOpacity="1" />
-            </linearGradient>
-          </defs>
-          <rect width="1440" height="150" fill="url(#templeSkyGlow)" />
+        {/* Interactive Full-Width Corridor Kolam Switcher + Return to Dawn Crest */}
+        <div className="relative z-[5] mt-6 flex flex-wrap items-center justify-center gap-4 px-4">
+          <button
+            type="button"
+            onClick={() => {
+              nextKolam();
+              feedback.play('kolamDraw');
+            }}
+            className="group chola-bevel-sm inline-flex cursor-pointer items-center gap-3 border border-line-strong bg-bg/80 px-4 py-2 text-xs text-ink-soft backdrop-blur-sm transition-[border-color,color,transform] duration-200 hover:border-gold hover:text-gold-bright active:scale-[0.97]"
+          >
+            <span
+              aria-hidden
+              className="flex size-8 items-center justify-center rounded-full border border-gold/40 bg-gold/10 text-gold-bright"
+            >
+              <Sparkles className="size-3.5" />
+            </span>
+            <span className="text-left">
+              <span className="block font-medium text-ink">
+                {locale === 'ta' ? activeCorridor.nameTa : activeCorridor.nameEn}
+              </span>
+              <span className="block text-[0.68rem] text-muted">{kolamLabel}</span>
+            </span>
+          </button>
 
-          {/* Far Western Gopuram + Mandapam wall */}
-          <path
-            d="M0 124 L150 124 L158 110 L166 110 L172 96 L180 96 L185 84 L198 84 L203 96 L211 96 L217 110 L225 110 L233 124 L540 124 L540 150 L0 150 Z"
-            fill="#120e0b"
-            stroke="#c99642"
-            strokeOpacity="0.28"
-            strokeWidth="1"
-          />
+          <button
+            type="button"
+            onClick={scrollTop}
+            className="chola-bevel-sm inline-flex cursor-pointer items-center gap-2 border border-gold/55 bg-gold/12 px-4 py-2.5 font-mono text-[0.7rem] tracking-[0.16em] text-gold-bright uppercase transition-[background-color,border-color,transform] duration-200 hover:border-gold-bright hover:bg-gold/22 active:scale-[0.96] lang-ta:font-sans lang-ta:text-xs lang-ta:normal-case"
+          >
+            <ArrowUp className="size-3.5" aria-hidden />
+            {backToTopLabel}
+          </button>
+        </div>
 
-          {/* Central Brihadisvara-inspired Stepped Chola Vimana with Kalasam Finial */}
-          <path
-            d="M590 124 L610 124 L618 108 L632 108 L640 94 L654 94 L662 80 L674 80 L682 66 L692 66 L700 50 L708 50 L714 36 L720 18 L726 36 L732 50 L740 50 L748 66 L758 66 L766 80 L778 80 L786 94 L800 94 L808 108 L822 108 L830 124 L850 124 L850 150 L590 150 Z"
-            fill="#16110d"
-            stroke="#edc46e"
-            strokeOpacity="0.45"
-            strokeWidth="1.2"
-          />
-          {/* Kalasam tip glint */}
-          <circle cx="720" cy="16" r="2.6" fill="#fff3d4" />
-
-          {/* Eastern Gopuram + Pillared Prakaram Hall */}
-          <path
-            d="M850 124 L1175 124 L1182 108 L1192 108 L1198 92 L1208 92 L1214 78 L1232 78 L1238 92 L1248 92 L1254 108 L1264 108 L1271 124 L1440 124 L1440 150 L850 150 Z"
-            fill="#120e0b"
-            stroke="#c99642"
-            strokeOpacity="0.28"
-            strokeWidth="1"
-          />
-
-          {/* Shimmering Kaveri River horizontal light ripples */}
-          <g stroke="#edc46e" strokeOpacity="0.24" strokeWidth="1" strokeDasharray="16 24">
-            <line x1="80" y1="134" x2="1360" y2="134" />
-            <line x1="220" y1="142" x2="1220" y2="142" strokeOpacity="0.16" />
-          </g>
-        </svg>
+        {/* 3. Single Continuous Full-Width Living Corridor Kolam Canvas */}
+        <KolamFloorCanvas
+          corridorIndex={kolamIdx}
+          paused={motionIsPaused}
+          onCycleComplete={nextKolam}
+        />
       </div>
     </div>
   );
