@@ -5,6 +5,27 @@
 @source '../../../../packages/ui/src';
 @source '../../../../packages/motion/src';
 
+/* Browser surface theming: warm brass text selection, caret, thin scrollbar & clean touch tap */
+::selection {
+  background: color-mix(in oklab, var(--nz-gold) 32%, transparent);
+  color: var(--nz-ink);
+}
+
+input,
+textarea {
+  caret-color: var(--nz-gold-bright);
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--nz-gold) 35%, transparent) transparent;
+}
+
 /* A soft wash of colour behind a planet's frame, tinted by the page's graha. */
 .planet-wash {
   background: radial-gradient(
@@ -31,10 +52,244 @@ html[data-motion='reduced'] .kolam-draw circle[pathLength] {
   stroke-dashoffset: 0;
 }
 
+.sanctum-sphere-stage {
+  perspective: 1100px;
+  perspective-origin: 50% 50%;
+}
+
+.sanctum-sphere-rotor {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  animation: sanctum-planet-spin 11s cubic-bezier(0.45, 0.04, 0.25, 1) infinite;
+  will-change: transform;
+}
+
+.sanctum-sphere-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform-style: preserve-3d;
+  background-image: linear-gradient(
+    112deg,
+    #7a4e1e 0%,
+    #c99642 26%,
+    #fff5dc 48%,
+    #edc46e 66%,
+    #7a4e1e 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 16px 38px rgb(201 150 66 / 0.26));
+}
+
+.sanctum-sphere-face-front {
+  transform: rotateY(0deg) translateZ(78px);
+}
+
+.sanctum-sphere-face-back {
+  transform: rotateY(180deg) translateZ(78px);
+}
+
+@keyframes sanctum-planet-spin {
+  0%,
+  36% {
+    transform: rotateY(0deg);
+  }
+  50%,
+  86% {
+    transform: rotateY(180deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+[data-celestial-motion='paused'] .sanctum-sphere-rotor,
+html[data-motion='reduced'] .sanctum-sphere-rotor {
+  animation: none !important;
+  transform: rotateY(0deg) !important;
+}
+
+/* Smooth Radix Sheet / Popover enter + exit animations */
+@keyframes sheet-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sheet-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sheet-slide-in-right {
+  from {
+    opacity: 0.4;
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes sheet-slide-out-right {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
+  }
+}
+@keyframes sheet-slide-in-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes sheet-slide-out-down {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.97);
+  }
+}
+
+.nz-sheet-overlay[data-state='open'] {
+  animation: sheet-overlay-in 260ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+.nz-sheet-overlay[data-state='closed'] {
+  animation: sheet-overlay-out 220ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+.nz-sheet-drawer[data-state='open'] {
+  animation: sheet-slide-in-right 340ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+.nz-sheet-drawer[data-state='closed'] {
+  animation: sheet-slide-out-right 250ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+.nz-popover-content[data-state='open'] {
+  animation: sheet-slide-in-up 220ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+.nz-popover-content[data-state='closed'] {
+  animation: sheet-slide-out-down 160ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+@keyframes eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.nz-eq-bar {
+  transform-origin: bottom center;
+  animation: eq-bar 950ms ease-in-out infinite;
+}
+
+.sanctum-graha-link {
+  touch-action: manipulation;
+}
+
+.sanctum-graha-core {
+  transition:
+    transform 180ms var(--ease-out-expo),
+    box-shadow 240ms ease;
+}
+
+.sanctum-kolam path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sanctum-kolam-draw 850ms var(--ease-out-expo) forwards;
+}
+
+@keyframes sanctum-kolam-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.sanctum-graha-link:focus-visible .sanctum-graha-core {
+  transform: scale(1.55);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sanctum-graha-link:hover .sanctum-graha-core {
+    transform: scale(1.55);
+  }
+}
+
+.sanctum-river-glint {
+  animation: sanctum-river-glint 6.5s ease-in-out infinite;
+}
+
+@keyframes sanctum-river-glint {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: translate3d(-8px, 0, 0);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translate3d(8px, 0, 0);
+  }
+}
+
+[data-celestial-motion='paused'] .sanctum-motion {
+  animation-play-state: paused !important;
+}
+
+[data-celestial-motion='paused'] .sanctum-wordmark-face,
+html[data-motion='reduced'] .sanctum-wordmark-face {
+  animation: none !important;
+  opacity: 0;
+  transform: none;
+}
+
+[data-celestial-motion='paused'] .sanctum-wordmark-face[data-primary='true'],
+html[data-motion='reduced'] .sanctum-wordmark-face[data-primary='true'] {
+  opacity: 1;
+}
+
+html[data-motion='reduced'] .sanctum-kolam path {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+
 @keyframes fade-up {
   from {
     opacity: 0;
     transform: translateY(10px);
     filter: blur(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sanctum-sphere-rotor {
+    animation: none !important;
+    transform: rotateY(0deg) !important;
+  }
+
+  .sanctum-kolam path {
+    animation: none;
+    stroke-dashoffset: 0;
   }
 }
