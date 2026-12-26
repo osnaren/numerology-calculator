@@ -11,6 +11,7 @@
  */
 
 export type KolamGridKind = 'diamond' | 'square';
+export type KolamPattern = 'kambi' | 'square' | 'padi' | 'lotus' | 'star';
 
 export interface PulliPoint {
   readonly x: number;
@@ -18,6 +19,8 @@ export interface PulliPoint {
 }
 
 export interface KolamDiagram {
+  readonly id: string;
+  readonly pattern: KolamPattern;
   readonly size: number;
   readonly kind: KolamGridKind;
   readonly viewBox: string;
@@ -31,6 +34,8 @@ export interface KolamDiagram {
 }
 
 export interface GenerateKolamOptions {
+  /** Authentic Tamil Kolam family ('kambi' | 'square' | 'padi' | 'lotus' | 'star'). */
+  pattern?: KolamPattern;
   /** Odd grid order (3, 5, or 7). Default 5. */
   size?: 3 | 5 | 7;
   /** Diamond idai-pulli (traditional Tamil threshold) or square ner-pulli. */
@@ -40,6 +45,65 @@ export interface GenerateKolamOptions {
   /** Spacing between adjacent pullis in SVG units. Default 28. */
   step?: number;
 }
+
+export interface KolamPreset {
+  readonly id: string;
+  readonly nameEn: string;
+  readonly nameTa: string;
+  readonly options: Required<Pick<GenerateKolamOptions, 'pattern' | 'size' | 'seed'>>;
+}
+
+/** Curated gallery of 8 distinct, authentic Tamil Kolam patterns for cycling and showcases. */
+export const KOLAM_PRESETS: readonly KolamPreset[] = [
+  {
+    id: 'margazhi-sikku',
+    nameEn: 'Margazhi Sikku',
+    nameTa: 'மார்கழி சிக்கு',
+    options: { pattern: 'kambi', size: 5, seed: 108 },
+  },
+  {
+    id: 'hridaya-kamalam',
+    nameEn: 'Hridaya Kamalam',
+    nameTa: 'இருதய கமலம்',
+    options: { pattern: 'lotus', size: 5, seed: 216 },
+  },
+  {
+    id: 'thanjavur-padi',
+    nameEn: 'Thanjavur Padi',
+    nameTa: 'தஞ்சாவூர் படிக் கோலம்',
+    options: { pattern: 'padi', size: 5, seed: 324 },
+  },
+  {
+    id: 'aishwarya-star',
+    nameEn: 'Aishwarya Star',
+    nameTa: 'ஐஸ்வர்ய நட்சத்திரம்',
+    options: { pattern: 'star', size: 5, seed: 432 },
+  },
+  {
+    id: 'kaveri-weave',
+    nameEn: 'Kaveri Pulli',
+    nameTa: 'காவிரி புள்ளி',
+    options: { pattern: 'square', size: 5, seed: 540 },
+  },
+  {
+    id: 'deepam-lotus',
+    nameEn: 'Karthigai Lotus',
+    nameTa: 'கார்த்திகை தாமரை',
+    options: { pattern: 'lotus', size: 7, seed: 648 },
+  },
+  {
+    id: 'surya-mandala',
+    nameEn: 'Surya Chakra',
+    nameTa: 'சூரிய சக்கரம்',
+    options: { pattern: 'star', size: 7, seed: 756 },
+  },
+  {
+    id: 'temple-kambi',
+    nameEn: 'Kovil Kambi',
+    nameTa: 'கோயில் கம்பி',
+    options: { pattern: 'kambi', size: 7, seed: 864 },
+  },
+];
 
 type Dir = 0 | 1 | 2 | 3; // 0: N, 1: E, 2: S, 3: W
 const DR: readonly number[] = [-1, 0, 1, 0];
@@ -155,12 +219,18 @@ function round(n: number): string {
   return Number(n.toFixed(2)).toString();
 }
 
-/** Generates an authentic closed-loop Sikku Kolam diagram. */
+/** Generates an authentic multi-family Tamil Kolam diagram. */
 export function generateSikkuKolam(options: GenerateKolamOptions = {}): KolamDiagram {
   const size = options.size ?? 5;
-  const kind = options.kind ?? 'diamond';
   const step = options.step ?? 28;
   const seed = options.seed ?? 108;
+  const pattern: KolamPattern = options.pattern ?? (options.kind === 'square' ? 'square' : 'kambi');
+
+  if (pattern === 'lotus') return generateLotusKolam(size, seed);
+  if (pattern === 'padi') return generatePadiKolam(size, seed);
+  if (pattern === 'star') return generateStarKolam(size, seed);
+
+  const kind: KolamGridKind = pattern === 'square' ? 'square' : 'diamond';
 
   const pad = step * 1.05;
   const span = (size - 1) * step;
@@ -272,6 +342,8 @@ export function generateSikkuKolam(options: GenerateKolamOptions = {}): KolamDia
   }
 
   return {
+    id: `${pattern}-${size}-${seed}`,
+    pattern,
     size,
     kind,
     viewBox: `0 0 ${round(width)} ${round(height)}`,
@@ -283,15 +355,216 @@ export function generateSikkuKolam(options: GenerateKolamOptions = {}): KolamDia
   };
 }
 
+/** Hridaya Kamalam (Sacred 6/8/12-Petal Lotus Kolam) around concentric pullis. */
+function generateLotusKolam(size: 3 | 5 | 7, seed: number): KolamDiagram {
+  const cx = 100;
+  const cy = 100;
+  const petals = size === 3 ? 6 : size === 5 ? 8 : 12;
+  const variant = seed % 3;
+
+  const pullis: PulliPoint[] = [{ x: cx, y: cy }];
+  for (let i = 0; i < petals; i++) {
+    const a = (i / petals) * Math.PI * 2 - Math.PI / 2;
+    pullis.push({ x: cx + Math.cos(a) * 34, y: cy + Math.sin(a) * 34 });
+    pullis.push({
+      x: cx + Math.cos(a + Math.PI / petals) * 62,
+      y: cy + Math.sin(a + Math.PI / petals) * 62,
+    });
+  }
+
+  const outerPts: string[] = [];
+  for (let i = 0; i < petals; i++) {
+    const a0 = (i / petals) * Math.PI * 2 - Math.PI / 2;
+    const aMid = ((i + 0.5) / petals) * Math.PI * 2 - Math.PI / 2;
+    const a1 = ((i + 1) / petals) * Math.PI * 2 - Math.PI / 2;
+    const rValley = variant === 1 ? 42 : 48;
+    const rTip = variant === 2 ? 84 : 78;
+    const p0x = cx + Math.cos(a0) * rValley;
+    const p0y = cy + Math.sin(a0) * rValley;
+    const cp1x = cx + Math.cos(a0 + 0.14) * rTip;
+    const cp1y = cy + Math.sin(a0 + 0.14) * rTip;
+    const cp2x = cx + Math.cos(a1 - 0.14) * rTip;
+    const cp2y = cy + Math.sin(a1 - 0.14) * rTip;
+    const p1x = cx + Math.cos(a1) * rValley;
+    const p1y = cy + Math.sin(a1) * rValley;
+    if (i === 0) outerPts.push(`M${round(p0x)} ${round(p0y)}`);
+    outerPts.push(
+      `C${round(cp1x)} ${round(cp1y)} ${round(cx + Math.cos(aMid) * (rTip + 8))} ${round(cy + Math.sin(aMid) * (rTip + 8))} ${round(cx + Math.cos(aMid) * (rTip + 3))} ${round(cy + Math.sin(aMid) * (rTip + 3))}`,
+    );
+    outerPts.push(
+      `C${round(cx + Math.cos(aMid) * (rTip + 8))} ${round(cy + Math.sin(aMid) * (rTip + 8))} ${round(cp2x)} ${round(cp2y)} ${round(p1x)} ${round(p1y)}`,
+    );
+  }
+  outerPts.push('Z');
+
+  const innerPts: string[] = [];
+  for (let i = 0; i < petals; i++) {
+    const a0 = ((i + 0.5) / petals) * Math.PI * 2 - Math.PI / 2;
+    const a1 = ((i + 1.5) / petals) * Math.PI * 2 - Math.PI / 2;
+    const p0x = cx + Math.cos(a0) * 18;
+    const p0y = cy + Math.sin(a0) * 18;
+    const cpx = cx + Math.cos((a0 + a1) / 2) * 56;
+    const cpy = cy + Math.sin((a0 + a1) / 2) * 56;
+    const p1x = cx + Math.cos(a1) * 18;
+    const p1y = cy + Math.sin(a1) * 18;
+    if (i === 0) innerPts.push(`M${round(p0x)} ${round(p0y)}`);
+    innerPts.push(`Q${round(cpx)} ${round(cpy)} ${round(p1x)} ${round(p1y)}`);
+  }
+  innerPts.push('Z');
+
+  return {
+    id: `lotus-${size}-${seed}`,
+    pattern: 'lotus',
+    size,
+    kind: 'diamond',
+    viewBox: '0 0 200 200',
+    width: 200,
+    height: 200,
+    pullis,
+    paths: [outerPts.join(' '), innerPts.join(' ')],
+    loopCount: 2,
+  };
+}
+
+/** Temple Threshold Padi Kolam (stepped concentric frames + cardinal lotus crests). */
+function generatePadiKolam(size: 3 | 5 | 7, seed: number): KolamDiagram {
+  const cx = 100;
+  const cy = 100;
+  const pullis: PulliPoint[] = [{ x: cx, y: cy }];
+  for (const r of [28, 56]) {
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      pullis.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+    }
+  }
+
+  const paths: string[] = [];
+  for (const s of [72, 62]) {
+    const step = s * 0.34;
+    const lip = s * 0.16;
+    paths.push(
+      `M${round(cx - step)} ${round(cy - s)} L${round(cx + step)} ${round(cy - s)} ` +
+        `L${round(cx + step)} ${round(cy - s + lip)} L${round(cx + s - lip)} ${round(cy - step)} ` +
+        `L${round(cx + s)} ${round(cy - step)} L${round(cx + s)} ${round(cy + step)} ` +
+        `L${round(cx + s - lip)} ${round(cy + step)} L${round(cx + step)} ${round(cy + s - lip)} ` +
+        `L${round(cx + step)} ${round(cy + s)} L${round(cx - step)} ${round(cy + s)} ` +
+        `L${round(cx - step)} ${round(cy + s - lip)} L${round(cx - s + lip)} ${round(cy + step)} ` +
+        `L${round(cx - s)} ${round(cy + step)} L${round(cx - s)} ${round(cy - step)} ` +
+        `L${round(cx - s + lip)} ${round(cy - step)} L${round(cx - step)} ${round(cy - s + lip)} Z`,
+    );
+  }
+
+  const d = size === 3 ? 36 : 42;
+  paths.push(`M${cx} ${cy - d} L${cx + d} ${cy} L${cx} ${cy + d} L${cx - d} ${cy} Z`);
+
+  const crestCmds: string[] = [];
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2 - Math.PI / 2;
+    const perp = a + Math.PI / 2;
+    const bx = cx + Math.cos(a) * 72;
+    const by = cy + Math.sin(a) * 72;
+    const tipX = cx + Math.cos(a) * 90;
+    const tipY = cy + Math.sin(a) * 90;
+    const p1x = bx + Math.cos(perp) * 14;
+    const p1y = by + Math.sin(perp) * 14;
+    const p2x = bx - Math.cos(perp) * 14;
+    const p2y = by - Math.sin(perp) * 14;
+    crestCmds.push(
+      `M${round(p1x)} ${round(p1y)} Q${round(tipX + Math.cos(perp) * 10)} ${round(tipY + Math.sin(perp) * 10)} ${round(tipX)} ${round(tipY)} ` +
+        `Q${round(tipX - Math.cos(perp) * 10)} ${round(tipY - Math.sin(perp) * 10)} ${round(p2x)} ${round(p2y)}`,
+    );
+  }
+  paths.push(crestCmds.join(' '));
+
+  return {
+    id: `padi-${size}-${seed}`,
+    pattern: 'padi',
+    size,
+    kind: 'square',
+    viewBox: '0 0 200 200',
+    width: 200,
+    height: 200,
+    pullis,
+    paths,
+    loopCount: paths.length,
+  };
+}
+
+/** Aishwarya / 8- or 12-Pointed Interlaced Star Kolam around radial pulli dots. */
+function generateStarKolam(size: 3 | 5 | 7, seed: number): KolamDiagram {
+  const cx = 100;
+  const cy = 100;
+  const points = size === 7 ? 12 : 8;
+  const rOuter = 82;
+  const rInner = size === 7 ? 48 : 44;
+
+  const pullis: PulliPoint[] = [{ x: cx, y: cy }];
+  for (let i = 0; i < points; i++) {
+    const a = (i / points) * Math.PI * 2 - Math.PI / 2;
+    pullis.push({ x: cx + Math.cos(a) * 56, y: cy + Math.sin(a) * 56 });
+    pullis.push({
+      x: cx + Math.cos(a + Math.PI / points) * 26,
+      y: cy + Math.sin(a + Math.PI / points) * 26,
+    });
+  }
+
+  const cmds: string[] = [];
+  for (let i = 0; i < points; i++) {
+    const aOuter = (i / points) * Math.PI * 2 - Math.PI / 2;
+    const aInner = ((i + 0.5) / points) * Math.PI * 2 - Math.PI / 2;
+    const aNext = ((i + 1) / points) * Math.PI * 2 - Math.PI / 2;
+    const ox = cx + Math.cos(aOuter) * rOuter;
+    const oy = cy + Math.sin(aOuter) * rOuter;
+    const ix = cx + Math.cos(aInner) * rInner;
+    const iy = cy + Math.sin(aInner) * rInner;
+    const nx = cx + Math.cos(aNext) * rOuter;
+    const ny = cy + Math.sin(aNext) * rOuter;
+    if (i === 0) cmds.push(`M${round(ox)} ${round(oy)}`);
+    cmds.push(`Q${round(ix)} ${round(iy)} ${round(nx)} ${round(ny)}`);
+  }
+  cmds.push('Z');
+
+  const cmds2: string[] = [];
+  for (let i = 0; i < points; i++) {
+    const a0 = ((i + 0.5) / points) * Math.PI * 2 - Math.PI / 2;
+    const aMid = ((i + 1) / points) * Math.PI * 2 - Math.PI / 2;
+    const a1 = ((i + 1.5) / points) * Math.PI * 2 - Math.PI / 2;
+    const p0x = cx + Math.cos(a0) * 66;
+    const p0y = cy + Math.sin(a0) * 66;
+    const mx = cx + Math.cos(aMid) * 22;
+    const my = cy + Math.sin(aMid) * 22;
+    const p1x = cx + Math.cos(a1) * 66;
+    const p1y = cy + Math.sin(a1) * 66;
+    if (i === 0) cmds2.push(`M${round(p0x)} ${round(p0y)}`);
+    cmds2.push(`Q${round(mx)} ${round(my)} ${round(p1x)} ${round(p1y)}`);
+  }
+  cmds2.push('Z');
+
+  return {
+    id: `star-${size}-${seed}`,
+    pattern: 'star',
+    size,
+    kind: 'diamond',
+    viewBox: '0 0 200 200',
+    width: 200,
+    height: 200,
+    pullis,
+    paths: [cmds.join(' '), cmds2.join(' ')],
+    loopCount: 2,
+  };
+}
+
+const NAME_PATTERNS: readonly KolamPattern[] = ['kambi', 'lotus', 'padi', 'star', 'square'];
+
 /**
  * Deterministically maps any visitor's name (English or Tamil) into their own unique,
- * symmetric, mathematically closed Sikku Kolam signature.
+ * symmetric, mathematically closed Tamil Kolam signature across all 5 traditions.
  */
 export function kolamFromName(name: string, rootNumber?: number | null): KolamDiagram {
   const clean = name.trim().toLowerCase() || 'naazhi';
   const seed = hashKolamSeed(`${clean}:${rootNumber ?? 0}`);
   const len = clean.replace(/\s+/g, '').length;
   const size: 3 | 5 | 7 = len <= 4 ? 3 : len <= 10 ? 5 : 7;
-  const kind: KolamGridKind = (rootNumber ?? len) % 2 === 0 ? 'square' : 'diamond';
-  return generateSikkuKolam({ size, kind, seed, step: size === 7 ? 24 : 28 });
+  const pattern = NAME_PATTERNS[(seed + (rootNumber ?? 0)) % NAME_PATTERNS.length]!;
+  return generateSikkuKolam({ pattern, size, seed, step: size === 7 ? 24 : 28 });
 }

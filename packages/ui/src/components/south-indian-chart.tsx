@@ -92,7 +92,6 @@ export function SouthIndianChart({
             key={slot.id}
             type={onSelect ? 'button' : undefined}
             onClick={onSelect ? () => onSelect(slot.id) : undefined}
-            onMouseEnter={onSelect ? () => onSelect(slot.id) : undefined}
             aria-pressed={onSelect ? active : undefined}
             style={{ gridRow: slot.row, gridColumn: slot.col }}
             className={cn(
