@@ -569,9 +569,11 @@ export interface GlossaryEntry {
   readonly term: Localized;
   readonly transliteration: string;
   readonly meaning: Localized;
+  /** Optional internal Naazhi route where learners can explore this concept deeper. */
+  readonly href?: string;
 }
 
-/** 24 essential Tamil/Sanskrit jyotisha terms explained cleanly without jargon. */
+/** 40 essential Tamil/Sanskrit jyotisha & astronomical terms explained cleanly without jargon. */
 export const GLOSSARY_TERMS: readonly GlossaryEntry[] = [
   {
     id: 'naazhigai',
@@ -812,5 +814,182 @@ export const GLOSSARY_TERMS: readonly GlossaryEntry[] = [
       en: 'A mathematical closed-loop rice-flour drawing woven around a grid of pulli dots at dawn, studied as formal array grammars in computer science.',
       ta: 'அதிகாலையில் புள்ளிகளைச் சுற்றி மூடிய கோடுகளால் பின்னப்படும் கணித அழகுடைய தமிழ்க் கோலக் கலை.',
     },
+    href: '/numerology',
+  },
+  {
+    id: 'hora',
+    category: 'time',
+    term: { en: 'Hora (Orai)', ta: 'ஓரை (ஹோரை)' },
+    transliteration: 'Ōrai / Horā',
+    meaning: {
+      en: 'One of 24 planetary hours counted from local sunrise in the Chaldean sequence (Surya → Sukra → Budha → Chandra → Sani → Guru → Sevvai).',
+      ta: 'சூரிய உதயத்திலிருந்து தொடங்கும் 24 கிரக மணி நேரப் பிரிவுகள்; ஒவ்வொரு மணிக்கும் ஒரு கிரகம் அதிபதியாக வரும்.',
+    },
+    href: '/today',
+  },
+  {
+    id: 'gowri-panchangam',
+    category: 'time',
+    term: { en: 'Gowri Panchangam', ta: 'கௌரி பஞ்சாங்கம்' },
+    transliteration: 'Gauri Pañcāṅgam',
+    meaning: {
+      en: 'A South Indian 8-part day and 8-part night timing matrix naming calm windows like Amirdham, Uthi, and Dhanam alongside quiet windows like Visham and Rogam.',
+      ta: 'பகலை 8, இரவை 8 என 16 பகுதிகளாகப் பிரித்து அமிர்தம், உத்தி, தனம் போன்ற நல்ல நேரங்களைக் காட்டும் தமிழக முறை.',
+    },
+    href: '/today',
+  },
+  {
+    id: 'soolam',
+    category: 'time',
+    term: { en: 'Soolam & Parigaram', ta: 'சூலம் & பரிகாரம்' },
+    transliteration: 'Śūlam / Parikāram',
+    meaning: {
+      en: 'The traditional travel-direction compass tied to each weekday (e.g. East on Monday & Saturday), paired with a gentle culinary parigaram like curd or milk.',
+      ta: 'ஒவ்வொரு கிழமைக்கும் பயணத் திசையைக் குறிக்கும் மரபுக் கணிப்பு மற்றும் அதற்கான எளிய உணவுப் பரிகாரம்.',
+    },
+    href: '/today',
+  },
+  {
+    id: 'ayanam',
+    category: 'sky',
+    term: { en: 'Uttarayanam & Dakshinayanam', ta: 'உத்தராயணம் & தட்சிணாயனம்' },
+    transliteration: 'Uttarāyaṇam / Dakṣiṇāyaṇam',
+    meaning: {
+      en: 'The two solar halves of the year: Uttarayanam (Thai to Aani, northward Sun) and Dakshinayanam (Aadi to Margazhi, southward Sun).',
+      ta: 'சூரியனின் வடதிசைப் பயணம் (தை–ஆனி, உத்தராயணம்) மற்றும் தென்திசைப் பயணம் (ஆடி–மார்கழி, தட்சிணாயனம்).',
+    },
+    href: '/calendar',
+  },
+  {
+    id: 'samvatsara',
+    category: 'time',
+    term: { en: 'Samvatsara (60-Year Cycle)', ta: '60 தமிழ் ஆண்டுகள் (ஸம்வத்ஸரம்)' },
+    transliteration: 'Saṁvatsara',
+    meaning: {
+      en: 'The 60-year named Tamil year wheel from Prabhava to Akshaya, born from the astronomical resonance of 5 Jupiter orbits and 2 Saturn orbits.',
+      ta: 'பிரபவ முதல் அட்சய வரை சுழலும் 60 தமிழ் ஆண்டுப் பெயர்கள் — குரு 5 சுற்றும் சனி 2 சுற்றும் இணையும் வானியல் காலம்.',
+    },
+    href: '/learn/sixty-tamil-years-and-seasons',
+  },
+  {
+    id: 'perumpoludhu',
+    category: 'time',
+    term: { en: 'Perumpoludhu (Six Seasons)', ta: 'பெரும்பொழுது (அறுபருவம்)' },
+    transliteration: 'Perumpoludu',
+    meaning: {
+      en: 'The six two-month Sangam Tamil seasons: Ila-venil, Mudhu-venil, Kaar, Koodhir, Mun-pani, and Pin-pani.',
+      ta: 'தொல்காப்பியம் கூறும் ஆறு பெரும் பருவங்கள்: இளவேனில், முதுவேனில், கார், கூதிர், முன்பனி, பின்பனி.',
+    },
+    href: '/learn/sixty-tamil-years-and-seasons',
+  },
+  {
+    id: 'kari-naal',
+    category: 'time',
+    term: { en: 'Kari Naal', ta: 'கரிநாள்' },
+    transliteration: 'Karināḷ',
+    meaning: {
+      en: 'Fixed solar dates in each Tamil month traditionally set aside for routine reflection rather than grand ceremonies.',
+      ta: 'ஒவ்வொரு தமிழ் மாதத்திலும் சுப நிகழ்வுகளுக்குத் தவிர்த்து அன்றாடப் பணிகளுக்கு ஒதுக்கப்படும் குறிப்பிட்ட சூரிய நாட்கள்.',
+    },
+    href: '/today',
+  },
+  {
+    id: 'nokku-naal',
+    category: 'sky',
+    term: { en: 'Mel / Keel / Sama Nokku Naal', ta: 'மேல்நோக்கு / கீழ்நோக்கு / சமநோக்கு நாள்' },
+    transliteration: 'Nōkku Nāḷ',
+    meaning: {
+      en: 'Agricultural and architectural star classification grouping the 27 nakshatras into upward-looking (building, planting trees), downward-looking (wells, roots), and level days.',
+      ta: '27 நட்சத்திரங்களைக் கட்டிடம்/மரம் நடல் (மேல்நோக்கு), கிணறு/அடித்தளம் (கீழ்நோக்கு), சமநிலை (சமநோக்கு) எனப் பிரிக்கும் தமிழ் மரபு.',
+    },
+    href: '/today',
+  },
+  {
+    id: 'natpu-pagai',
+    category: 'chart',
+    term: { en: 'Natpu, Pagai & Samam', ta: 'நட்பு, பகை, சமம்' },
+    transliteration: 'Naṭpu / Pakai / Samam',
+    meaning: {
+      en: 'Planetary friendship, enmity, and neutrality — the classical court of affinities that reveals whether a graha feels welcomed or tested in another graha’s rasi.',
+      ta: 'ஒன்பது கிரகங்களுக்கிடையேயான இயற்கை நட்பு, பகை, சமம் என்ற உறவு அமைப்பு.',
+    },
+    href: '/learn/graha-friendships',
+  },
+  {
+    id: 'yogakaraka',
+    category: 'chart',
+    term: { en: 'Yogakaraka', ta: 'யோககாரகன்' },
+    transliteration: 'Yogakāraka',
+    meaning: {
+      en: 'A single graha that simultaneously owns both a Kendra (1, 4, 7, 10) and a Trikona (1, 5, 9) house for a given Lagnam, acting as the chart’s chief benefactor.',
+      ta: 'ஒரு லக்னத்திற்குக் கேந்திரம் மற்றும் திரிகோணம் இரண்டிற்கும் அதிபதியாக வரும் மிகச்சிறந்த நற்பலன் கிரகம்.',
+    },
+    href: '/learn/graha-friendships',
+  },
+  {
+    id: 'varga-kattam',
+    category: 'chart',
+    term: { en: 'Varga Kattam (Divisional Charts)', ta: 'வர்க்கக் கட்டங்கள்' },
+    transliteration: 'Varga / Shodasavarga',
+    meaning: {
+      en: 'Sixteen harmonic micro-charts (like Navamsam D-9, Drekkana D-3, Dasamsam D-10) created by dividing each 30° rasi into equal arcs to study specific life domains.',
+      ta: 'ராசியை நுட்பமாகப் பகுத்து வரையப்படும் நவாம்சம், திரேக்காணம், தசாம்சம் உள்ளிட்ட 16 துணை வரைபடங்கள்.',
+    },
+    href: '/learn/varga-divisional-charts',
+  },
+  {
+    id: 'vargottamam',
+    category: 'chart',
+    term: { en: 'Vargottamam', ta: 'வர்க்கோத்தமம்' },
+    transliteration: 'Vargottamam',
+    meaning: {
+      en: 'When a graha or Lagnam occupies the exact same rasi in both the Rasi chart (D-1) and the Navamsam chart (D-9), lending steady inner clarity.',
+      ta: 'ஒரு கிரகம் ராசி கட்டத்திலும் நவாம்ச கட்டத்திலும் ஒரே ராசியில் நிற்கும் வலுவான அமைப்பு.',
+    },
+    href: '/learn/varga-divisional-charts',
+  },
+  {
+    id: 'drekkana',
+    category: 'chart',
+    term: { en: 'Drekkana (D-3)', ta: 'திரேக்காணம்' },
+    transliteration: 'Drekkāṇa',
+    meaning: {
+      en: 'The third-division Varga chart splitting each 30° rasi into three 10° decans, studied for initiative, courage, and sibling bonds.',
+      ta: 'ஒவ்வொரு ராசியையும் மூன்று 10° பாகங்களாகப் பிரித்துத் துணிவு, முயற்சி, சகோதர உறவுகளைக் காட்டும் கட்டம்.',
+    },
+    href: '/learn/varga-divisional-charts',
+  },
+  {
+    id: 'rajju-porutham',
+    category: 'tradition',
+    term: { en: 'Rajju Porutham', ta: 'ரஜ்ஜுப் பொருத்தம்' },
+    transliteration: 'Rajju Poruttam',
+    meaning: {
+      en: 'One of the central Ten Poruthams in Tamil matching, grouping the 27 stars into five body zones (foot, thigh, navel, neck, crown) to seek complementary rhythm.',
+      ta: '27 நட்சத்திரங்களை ஐந்து பிரிவுகளாகப் பகுத்து, இணையரின் வாழ்க்கைப் பயண சமநிலையை ஆராயும் முதன்மைப் பொருத்தம்.',
+    },
+    href: '/learn/thirumana-porutham',
+  },
+  {
+    id: 'tarabalam',
+    category: 'sky',
+    term: { en: 'Tarabalam', ta: 'தாரா பலம்' },
+    transliteration: 'Tārābalam',
+    meaning: {
+      en: 'Counting from one’s birth star to today’s transiting Moon star in groups of nine to gauge whether the day’s star rhythm feels effortless or deliberate.',
+      ta: 'ஜென்ம நட்சத்திரத்திலிருந்து இன்றைய நட்சத்திரத்தை ஒன்பதாக எண்ணி, இன்றைய நாளின் இணக்கத்தை அறியும் முறை.',
+    },
+    href: '/nakshatras',
+  },
+  {
+    id: 'pancha-pakshi',
+    category: 'tradition',
+    term: { en: 'Pancha Pakshi Shastram', ta: 'பஞ்சபட்சி சாஸ்திரம்' },
+    transliteration: 'Pañca Pakṣi',
+    meaning: {
+      en: 'A uniquely Tamil Siddhar timing tradition mapping birth stars to five symbolic birds (Vulture, Owl, Crow, Cock, Peacock) cycling through five daily states of energy.',
+      ta: 'பிறந்த நட்சத்திரத்தை ஐந்து பறவைகளோடு இணைத்து, நாளின் ஆற்றல் நிலைகளைக் கணிக்கும் தனித்துவத் தமிழ் சித்தர் கலை.',
+    },
+    href: '/learn',
   },
 ];
