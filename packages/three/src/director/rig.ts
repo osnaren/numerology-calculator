@@ -1,10 +1,9 @@
 /**
  * Pure SceneRig state, frame-rate-independent damping, and responsive pose resolution.
  *
- * Follows the one-rig, one-timeline architecture (docs/architecture/scene-system.md):
- * GSAP ScrollTrigger or interactive controls write numbers directly into `rig.target`,
- * and the R3F render loop smoothly damps `rig.current` toward `rig.target` without React
- * re-renders or DOM layout reads.
+ * One persistent near-photographic 3D Graha + golden Sanctum Atmosphere driven by one
+ * continuous GSAP ScrollTrigger timeline across Acts I and II, sleeping cleanly before Act III
+ * so zero 3D element ever bleeds onto lower sections.
  */
 
 export interface SceneRig {
@@ -18,27 +17,17 @@ export interface SceneRig {
   lightY: number;
   lightZ: number;
   lightIntensity: number;
-  /** 0 = Rahu totality eclipse, 1 = full Surya dawn light. */
-  dawn: number;
-  /** Act I eclipse-to-dawn hero visibility (0..1). */
-  eclipseOpacity: number;
-  eclipseX: number;
-  eclipseY: number;
-  eclipseScale: number;
-  /** Act II foreground per-graha world visibility (0..1). */
+  /** Persistent hero/story 3D Graha visibility (0..1). */
   grahaOpacity: number;
   grahaX: number;
   grahaY: number;
   grahaZ: number;
   grahaScale: number;
   grahaYaw: number;
-  /** Act III 3D brass astrolabe visibility and scrub angle (radians). */
-  astrolabeOpacity: number;
-  astrolabeX: number;
-  astrolabeY: number;
-  astrolabeScale: number;
-  astrolabeAngle: number;
-  astrolabeTilt: number;
+  grahaPitch: number;
+  /** Subtle pointer parallax (-1..1). */
+  pointerX: number;
+  pointerY: number;
   /** Subtle golden sanctum motes visibility (0..1). */
   motesOpacity: number;
 }
@@ -54,7 +43,7 @@ export interface ResponsivePoses<T> {
 export const DEFAULT_RIG: Readonly<SceneRig> = {
   cameraX: 0,
   cameraY: 0,
-  cameraZ: 7.4,
+  cameraZ: 7.6,
   lookAtX: 0,
   lookAtY: 0,
   lookAtZ: 0,
@@ -62,23 +51,15 @@ export const DEFAULT_RIG: Readonly<SceneRig> = {
   lightY: 3.4,
   lightZ: 7,
   lightIntensity: 3.2,
-  dawn: 0.14,
-  eclipseOpacity: 1,
-  eclipseX: 1.45,
-  eclipseY: 0.05,
-  eclipseScale: 1.38,
-  grahaOpacity: 0,
-  grahaX: 1.4,
-  grahaY: 0,
+  grahaOpacity: 1,
+  grahaX: 1.48,
+  grahaY: -0.06,
   grahaZ: 0,
-  grahaScale: 1.25,
+  grahaScale: 1.04,
   grahaYaw: 0,
-  astrolabeOpacity: 0,
-  astrolabeX: 0,
-  astrolabeY: 0,
-  astrolabeScale: 1,
-  astrolabeAngle: 0,
-  astrolabeTilt: 0.48,
+  grahaPitch: 0,
+  pointerX: 0,
+  pointerY: 0,
   motesOpacity: 0.65,
 };
 

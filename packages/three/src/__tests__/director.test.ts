@@ -3,32 +3,32 @@ import { copyRig, createRig, dampRig, detectViewportProfile, resolvePose } from 
 
 describe('scene director rig', () => {
   it('damps smoothly and frame-rate independently toward target', () => {
-    const a = createRig({ dawn: 0 });
-    const b = createRig({ dawn: 0 });
-    const target = createRig({ dawn: 1 });
+    const a = createRig({ grahaOpacity: 0 });
+    const b = createRig({ grahaOpacity: 0 });
+    const target = createRig({ grahaOpacity: 1 });
 
     // One 60fps step (1/60s) vs two 120fps steps (1/120s each) should land identically
     dampRig(a, target, 1 / 60, 7);
     dampRig(b, target, 1 / 120, 7);
     dampRig(b, target, 1 / 120, 7);
 
-    expect(a.dawn).toBeCloseTo(b.dawn, 5);
-    expect(a.dawn).toBeGreaterThan(0.05);
-    expect(a.dawn).toBeLessThan(0.25);
+    expect(a.grahaOpacity).toBeCloseTo(b.grahaOpacity, 5);
+    expect(a.grahaOpacity).toBeGreaterThan(0.05);
+    expect(a.grahaOpacity).toBeLessThan(0.25);
   });
 
   it('snaps cleanly when within epsilon', () => {
-    const cur = createRig({ dawn: 0.99999 });
-    const target = createRig({ dawn: 1 });
+    const cur = createRig({ grahaOpacity: 0.99999 });
+    const target = createRig({ grahaOpacity: 1 });
     dampRig(cur, target, 1 / 60, 7);
-    expect(cur.dawn).toBe(1);
+    expect(cur.grahaOpacity).toBe(1);
   });
 
   it('copies partial overrides without disturbing other channels', () => {
-    const cur = createRig({ dawn: 0.2, astrolabeAngle: 1.5 });
-    copyRig(cur, { dawn: 0.8 });
-    expect(cur.dawn).toBe(0.8);
-    expect(cur.astrolabeAngle).toBe(1.5);
+    const cur = createRig({ grahaOpacity: 0.2, grahaYaw: 1.5 });
+    copyRig(cur, { grahaOpacity: 0.8 });
+    expect(cur.grahaOpacity).toBe(0.8);
+    expect(cur.grahaYaw).toBe(1.5);
   });
 
   it('resolves desktop, phone, and shortPhone viewport profiles', () => {
