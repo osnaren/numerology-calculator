@@ -1,0 +1,7 @@
+# friendly: numbers traditionally friendly to this one, following the natural friendships of their grahas.
+n: 3
+graha: guru
+friendly:
+  - 1
+  - 2
+  - 9

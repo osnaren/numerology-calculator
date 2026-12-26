@@ -1,0 +1,17 @@
+# Facts that are the same in every language. Translated text is in en.md / ta.md.
+id: rahu
+number: 4
+glyph: ☊
+transliteration: Rahu
+sanskrit: Rahu
+owns: []
+exalted: rishabam
+debilitated: viruchigam
+nakshatras:
+  - thiruvathirai
+  - swathi
+  - sadhayam
+dasaYears: 18
+visual:
+  base: '#7A5C9E'
+  glow: '#B99AE6'

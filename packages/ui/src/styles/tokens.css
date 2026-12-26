@@ -1,0 +1,70 @@
+/* `lang-ta:` utilities apply only on Tamil pages. */
+@custom-variant lang-ta (&:lang(ta));
+
+/* Maps theme variables to Tailwind utilities: bg-bg, text-ink, border-line, text-gold, bg-olai... */
+@theme inline {
+  --color-bg: var(--nz-bg);
+  --color-bg-deep: var(--nz-bg-deep);
+  --color-surface: var(--nz-surface);
+  --color-surface-strong: var(--nz-surface-strong);
+  --color-ink: var(--nz-ink);
+  --color-ink-soft: var(--nz-ink-soft);
+  --color-muted: var(--nz-muted);
+  --color-line: var(--nz-line);
+  --color-line-strong: var(--nz-line-strong);
+  --color-gold: var(--nz-gold);
+  --color-gold-bright: var(--nz-gold-bright);
+  --color-patina: var(--nz-patina);
+  --color-kungumam: var(--nz-kungumam);
+  --color-kolam: var(--nz-kolam);
+  --color-indigo: var(--nz-indigo);
+  --color-glow: var(--nz-glow);
+  --color-olai: var(--nz-olai-bg);
+  --color-olai-surface: var(--nz-olai-surface);
+  --color-olai-ink: var(--nz-olai-ink);
+  --color-olai-soft: var(--nz-olai-soft);
+  --color-olai-line: var(--nz-olai-line);
+  --color-sattam: var(--nz-sattam);
+
+  --font-display: var(--nz-font-display);
+  --font-tamil-serif: var(--nz-font-tamil-serif);
+  --font-epigraph: var(--nz-font-epigraph);
+  --font-sans: var(--nz-font-sans);
+  --font-mono: var(--nz-font-mono);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+  --ease-celestial: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-twinkle: twinkle 3.2s ease-in-out infinite;
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-spin-slow: spin 60s linear infinite;
+  --animate-shimmer: shimmer 3s linear infinite;
+
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+}

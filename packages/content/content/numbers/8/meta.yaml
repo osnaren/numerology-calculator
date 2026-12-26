@@ -1,0 +1,6 @@
+# friendly: numbers traditionally friendly to this one, following the natural friendships of their grahas.
+n: 8
+graha: sani
+friendly:
+  - 5
+  - 6

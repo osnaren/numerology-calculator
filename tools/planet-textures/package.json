@@ -1,0 +1,13 @@
+{
+  "name": "naazhi-planet-textures",
+  "private": true,
+  "type": "module",
+  "description": "Bakes the procedural planet textures used by the 3D scenes. Not part of the pnpm workspace.",
+  "scripts": {
+    "bake": "node bake.mjs"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6",
+    "simplex-noise": "^4.0.3"
+  }
+}

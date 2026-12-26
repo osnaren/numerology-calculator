@@ -1,0 +1,41 @@
+{
+  "name": "naazhi",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@naazhi/web",
+    "build": "turbo run build",
+    "lint": "eslint . && turbo run lint",
+    "lint:fix": "eslint . --fix && turbo run lint -- --fix",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @naazhi/web test:e2e",
+    "content:check": "pnpm --filter @naazhi/content content:check",
+    "content:generate": "pnpm --filter @naazhi/content generate",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "spellcheck": "cspell lint . --no-progress",
+    "spellcheck:staged": "cspell lint --no-progress --no-summary",
+    "commitlint": "commitlint",
+    "check": "pnpm format:check && pnpm lint && pnpm spellcheck && pnpm content:check && pnpm typecheck && pnpm test && pnpm build",
+    "ci": "pnpm check",
+    "prepare": "husky",
+    "clean": "turbo run clean",
+    "clean:cache": "rm -rf .turbo/cache apps/*/.turbo packages/*/.turbo"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@eslint/js": "^9.39.5",
+    "cspell": "^10.7.0",
+    "eslint": "^9.39.5",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.7.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "turbo": "^2.11.17",
+    "typescript": "~5.9.3"
+  }
+}

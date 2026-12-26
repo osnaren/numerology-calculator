@@ -1,0 +1,43 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalDependencies": ["packages/config/tsconfig/base.json", ".env.example"],
+  "globalEnv": ["NODE_ENV", "CI"],
+  "tasks": {
+    "generate": {
+      "cache": false,
+      "inputs": ["content/**", "scripts/**"],
+      "outputs": ["src/generated/**"]
+    },
+    "build": {
+      "dependsOn": ["^generate", "generate", "^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "!.next/dev/**",
+        "!.next/diagnostics/**",
+        "dist/**"
+      ],
+      "env": ["NEXT_PUBLIC_SITE_URL"]
+    },
+    "dev": {
+      "dependsOn": ["^generate", "generate"],
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^generate", "generate", "^typecheck"]
+    },
+    "typecheck": {
+      "dependsOn": ["^generate", "generate", "^typecheck"]
+    },
+    "test": {
+      "dependsOn": ["^generate", "generate"],
+      "outputs": []
+    },
+    "clean": {
+      "cache": false
+    }
+  }
+}

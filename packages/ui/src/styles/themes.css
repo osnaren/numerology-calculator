@@ -1,0 +1,89 @@
+/*
+ * Theme tokens (ADR 0001 — Sacred Observatory Cinema).
+ * Every colour in the product comes from these variables, so a theme is one block.
+ * `--nz-*` names are private; components use the Tailwind names from tokens.css.
+ */
+:root,
+[data-theme='night'] {
+  color-scheme: dark;
+  --nz-bg: #0c0a09;
+  --nz-bg-deep: #060504;
+  --nz-surface: #161210;
+  --nz-surface-strong: #1f1916;
+  --nz-ink: #f2e8d5;
+  --nz-ink-soft: #c4b69e;
+  --nz-muted: #847866;
+  --nz-line: rgb(237 196 110 / 0.14);
+  --nz-line-strong: rgb(237 196 110 / 0.34);
+  --nz-gold: #c99642;
+  --nz-gold-bright: #edc46e;
+  --nz-patina: #487366;
+  --nz-kungumam: #bc3423;
+  --nz-kolam: #efe9de;
+  --nz-indigo: #7b8bd8;
+  --nz-glow: rgb(201 150 66 / 0.3);
+  --nz-lamp-glow: rgb(237 180 84 / 0.13);
+  --nz-olai-bg: #f1e6ce;
+  --nz-olai-surface: #f8f0de;
+  --nz-olai-ink: #1b1510;
+  --nz-olai-soft: #4e4234;
+  --nz-olai-line: rgb(139 98 42 / 0.25);
+  --nz-sattam: #1b1714;
+  --nz-scene-opacity: 1;
+}
+
+[data-theme='dawn'] {
+  color-scheme: light;
+  --nz-bg: #f1e6ce;
+  --nz-bg-deep: #e7d9bc;
+  --nz-surface: #f8f0de;
+  --nz-surface-strong: #fdf8ec;
+  --nz-ink: #1b1510;
+  --nz-ink-soft: #4e4234;
+  --nz-muted: #786a58;
+  --nz-line: rgb(105 74 34 / 0.16);
+  --nz-line-strong: rgb(105 74 34 / 0.34);
+  --nz-gold: #9a6918;
+  --nz-gold-bright: #754b08;
+  --nz-patina: #2e594d;
+  --nz-kungumam: #b43120;
+  --nz-kolam: #5c4932;
+  --nz-indigo: #464bb8;
+  --nz-glow: rgb(154 105 24 / 0.22);
+  --nz-lamp-glow: rgb(154 105 24 / 0.08);
+  --nz-olai-bg: #ede0c4;
+  --nz-olai-surface: #f7eedb;
+  --nz-olai-ink: #1b1510;
+  --nz-olai-soft: #4e4234;
+  --nz-olai-line: rgb(105 74 34 / 0.24);
+  --nz-sattam: #2a211b;
+  --nz-scene-opacity: 1;
+}
+
+[data-theme='temple'] {
+  color-scheme: dark;
+  --nz-bg: #140a07;
+  --nz-bg-deep: #0b0503;
+  --nz-surface: #20100b;
+  --nz-surface-strong: #2c160f;
+  --nz-ink: #fbf1dc;
+  --nz-ink-soft: #dec8a4;
+  --nz-muted: #a68b67;
+  --nz-line: rgb(255 207 90 / 0.16);
+  --nz-line-strong: rgb(255 207 90 / 0.38);
+  --nz-gold: #e4ad46;
+  --nz-gold-bright: #ffe194;
+  --nz-patina: #4c7d6e;
+  --nz-kungumam: #de432b;
+  --nz-kolam: #f8eedc;
+  --nz-indigo: #ff9a5a;
+  --nz-glow: rgb(228 173 70 / 0.38);
+  --nz-lamp-glow: rgb(255 186 74 / 0.18);
+  --nz-olai-bg: #f4e6c9;
+  --nz-olai-surface: #faf1dd;
+  --nz-olai-ink: #22130c;
+  --nz-olai-soft: #573726;
+  --nz-olai-line: rgb(164 96 34 / 0.28);
+  --nz-sattam: #21120c;
+  --nz-scene-opacity: 1;
+}

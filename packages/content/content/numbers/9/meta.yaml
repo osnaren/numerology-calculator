@@ -1,0 +1,7 @@
+# friendly: numbers traditionally friendly to this one, following the natural friendships of their grahas.
+n: 9
+graha: sevvai
+friendly:
+  - 1
+  - 2
+  - 3

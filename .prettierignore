@@ -1,0 +1,16 @@
+node_modules
+pnpm-lock.yaml
+.next
+.turbo
+dist
+coverage
+playwright-report
+test-results
+*.tsbuildinfo
+packages/content/src/generated
+
+# Agent instructions are authored prose; keep diffs minimal
+AGENTS.md
+CLAUDE.md
+.github/copilot-instructions.md
+.github/instructions/**

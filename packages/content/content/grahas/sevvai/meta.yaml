@@ -1,0 +1,19 @@
+# Facts that are the same in every language. Translated text is in en.md / ta.md.
+id: sevvai
+number: 9
+glyph: ♂
+transliteration: Sevvai
+sanskrit: Mangala
+owns:
+  - mesham
+  - viruchigam
+exalted: magaram
+debilitated: kadagam
+nakshatras:
+  - mirugasirisham
+  - chithirai
+  - avittam
+dasaYears: 7
+visual:
+  base: '#E8574A'
+  glow: '#FF8F78'

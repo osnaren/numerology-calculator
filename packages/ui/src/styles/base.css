@@ -1,0 +1,379 @@
+/*
+ * Typography: font variables (--font-*) are set by the app with next/font/google.
+ * Tamil pages put Tiro Tamil (classical literary serif) and Noto Serif Tamil first so
+ * authentic Tamil glyphs carry display headlines, never a generic fallback.
+ */
+:root {
+  --nz-font-display:
+    var(--font-instrument), var(--font-tiro-tamil), var(--font-noto-serif-tamil), Georgia, serif;
+  --nz-font-tamil-serif: var(--font-noto-serif-tamil), var(--font-tiro-tamil), Georgia, serif;
+  --nz-font-epigraph: var(--font-kavivanar), var(--font-instrument), var(--font-tiro-tamil), serif;
+  --nz-font-sans: var(--font-geist), var(--font-noto-sans-tamil), system-ui, sans-serif;
+  --nz-font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+:root:lang(ta) {
+  --nz-font-display:
+    var(--font-tiro-tamil), var(--font-noto-serif-tamil), var(--font-instrument), serif;
+  --nz-font-sans: var(--font-noto-sans-tamil), var(--font-geist), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--nz-bg);
+    color: var(--nz-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--nz-font-sans);
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  /* Letter spacing breaks Tamil syllables apart; Tamil text is never tracked. */
+  :lang(ta) * {
+    letter-spacing: normal !important;
+  }
+
+  :lang(ta) body {
+    /* Tamil glyphs are taller and wider; give lines room to breathe. */
+    line-height: 1.75;
+  }
+
+  ::selection {
+    background: var(--nz-gold);
+    color: var(--nz-bg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--nz-gold-bright);
+    outline-offset: 3px;
+    border-radius: 3px;
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--nz-gold) 24%, transparent);
+  }
+
+  /* Keep rasi and graha glyphs as text, not colour emoji. */
+  .glyph {
+    font-variant-emoji: text;
+    font-family: 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', var(--nz-font-display);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  .gold-gradient-text {
+    background: linear-gradient(
+      100deg,
+      var(--nz-gold) 0%,
+      var(--nz-gold-bright) 40%,
+      var(--nz-gold) 60%,
+      var(--nz-kungumam) 120%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glass {
+    background: var(--nz-surface);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid var(--nz-line);
+  }
+  .hairline-gold {
+    background: linear-gradient(90deg, transparent, var(--nz-line-strong), transparent);
+    height: 1px;
+  }
+  .grain {
+    position: relative;
+  }
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.055;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* Chola stepped chamfer used on Engraved Brass Plates and temple plinth controls. */
+  .chola-bevel {
+    clip-path: polygon(
+      9px 0,
+      calc(100% - 9px) 0,
+      100% 9px,
+      100% calc(100% - 9px),
+      calc(100% - 9px) 100%,
+      9px 100%,
+      0 calc(100% - 9px),
+      0 9px
+    );
+  }
+
+  .chola-bevel-sm {
+    clip-path: polygon(
+      6px 0,
+      calc(100% - 6px) 0,
+      100% 6px,
+      100% calc(100% - 6px),
+      calc(100% - 6px) 100%,
+      6px 100%,
+      0 calc(100% - 6px),
+      0 6px
+    );
+  }
+
+  /* Engraved Nachiarkoil brass plate primary button finish (Cheppu Pattayam). */
+  .brass-plate {
+    position: relative;
+    overflow: hidden;
+    color: #161008;
+    background: linear-gradient(
+      135deg,
+      var(--nz-gold-bright) 0%,
+      var(--nz-gold) 54%,
+      color-mix(in oklab, var(--nz-gold) 74%, #3b1f0b) 100%
+    );
+    box-shadow:
+      0 8px 26px color-mix(in oklab, var(--nz-gold) 26%, transparent),
+      inset 0 1px 0 rgb(255 247 223 / 0.55);
+  }
+  .brass-plate::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    pointer-events: none;
+    border: 1px solid rgb(255 247 223 / 0.36);
+    clip-path: polygon(
+      7px 0,
+      calc(100% - 7px) 0,
+      100% 7px,
+      100% calc(100% - 7px),
+      calc(100% - 7px) 100%,
+      7px 100%,
+      0 calc(100% - 7px),
+      0 7px
+    );
+  }
+  .brass-plate::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      110deg,
+      transparent 18%,
+      rgb(255 250 232 / 0.45) 50%,
+      transparent 82%
+    );
+    transform: translateX(-135%);
+    transition: transform 680ms var(--ease-celestial);
+  }
+  .brass-plate:hover::after {
+    transform: translateX(135%);
+  }
+  .brass-plate:hover {
+    filter: brightness(1.06);
+  }
+
+  /* Living Kolam frame secondary button: subtle corner brackets that close on hover. */
+  .kolam-frame {
+    position: relative;
+    border: 1px solid var(--nz-line-strong);
+    background: color-mix(in oklab, var(--nz-surface) 75%, transparent);
+    color: var(--nz-ink);
+  }
+  .kolam-frame::before,
+  .kolam-frame::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: var(--nz-gold-bright);
+    border-style: solid;
+    pointer-events: none;
+    transition:
+      width 380ms var(--ease-celestial),
+      height 380ms var(--ease-celestial),
+      opacity 300ms ease;
+    opacity: 0.72;
+  }
+  .kolam-frame::before {
+    top: -1px;
+    left: -1px;
+    border-width: 1.5px 0 0 1.5px;
+  }
+  .kolam-frame::after {
+    right: -1px;
+    bottom: -1px;
+    border-width: 0 1.5px 1.5px 0;
+  }
+  .kolam-frame:hover {
+    border-color: var(--nz-gold);
+    color: var(--nz-gold-bright);
+    background: color-mix(in oklab, var(--nz-gold) 10%, transparent);
+  }
+  .kolam-frame:hover::before,
+  .kolam-frame:hover::after {
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+    opacity: 1;
+  }
+
+  /* Horizontal fibrous veins inspired by real Panai Olai palm-leaf manuscripts. */
+  .olai-grain {
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        transparent 5px,
+        rgb(122 88 40 / 0.045) 5px,
+        rgb(122 88 40 / 0.045) 6px
+      ),
+      radial-gradient(ellipse 90% 80% at 50% 50%, transparent 55%, rgb(110 74 28 / 0.09) 100%);
+  }
+
+  /* Faint pulli dot lattice beneath sacred-geometry sections. */
+  .pulli-lattice {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--nz-kolam) 22%, transparent) 1.1px,
+      transparent 1.1px
+    );
+    background-size: 28px 28px;
+  }
+
+  /* Subtle stone-chiselled depth for monumental Tamil backdrop lettering. */
+  .stone-carved {
+    color: color-mix(in oklab, var(--nz-gold) 9%, transparent);
+    text-shadow:
+      0 1px 0 rgb(255 245 214 / 0.05),
+      0 -1px 2px rgb(0 0 0 / 0.55);
+  }
+
+  /* Slowly drifting temple colonnade / mandapam sunlight shadows. */
+  .pillar-shadows {
+    background: repeating-linear-gradient(
+      112deg,
+      transparent 0px,
+      transparent 140px,
+      rgb(0 0 0 / 0.28) 140px,
+      rgb(0 0 0 / 0.28) 205px
+    );
+    filter: blur(22px);
+    animation: pillar-drift 28s ease-in-out infinite alternate;
+  }
+
+  @keyframes pillar-drift {
+    from {
+      transform: translateX(-3%) skewX(-3deg);
+    }
+    to {
+      transform: translateX(4%) skewX(2deg);
+    }
+  }
+
+  /* Origin-aware crisp popover enter (never from scale(0)). */
+  @keyframes popover-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95) translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  /* Smooth GPU-composited infinite celestial marquee for the Sanctum Footer. */
+  @keyframes marquee-left {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+  @keyframes marquee-right {
+    from {
+      transform: translate3d(-50%, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .animate-marquee-left {
+    animation: marquee-left 48s linear infinite;
+  }
+  .animate-marquee-right {
+    animation: marquee-right 54s linear infinite;
+  }
+  .animate-marquee-left:hover,
+  .animate-marquee-right:hover {
+    animation-play-state: paused;
+  }
+
+  /* Smooth stroke-draw + gentle pulli bloom whenever a Kolam switches pattern or name. */
+  @keyframes kolam-trace {
+    from {
+      stroke-dashoffset: 1;
+      opacity: 0.35;
+    }
+    to {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+  }
+  @keyframes kolam-pulli-bloom {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  .kolam-swap-in {
+    transform-origin: center;
+    animation: kolam-pulli-bloom 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  .kolam-swap-in path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: kolam-trace 1150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Gate hover lift animations to true fine-pointer devices (prevents sticky touch hovers). */
+  @media (hover: none) {
+    .brass-plate:hover {
+      filter: none;
+    }
+    .kolam-frame:hover::before,
+    .kolam-frame:hover::after {
+      width: 10px;
+      height: 10px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

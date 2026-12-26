@@ -1,0 +1,19 @@
+# Facts that are the same in every language. Translated text is in en.md / ta.md.
+id: sani
+number: 8
+glyph: ♄
+transliteration: Sani
+sanskrit: Shani
+owns:
+  - magaram
+  - kumbam
+exalted: thulam
+debilitated: mesham
+nakshatras:
+  - poosam
+  - anusham
+  - uthirattathi
+dasaYears: 19
+visual:
+  base: '#3B5BDB'
+  glow: '#8AA6FF'

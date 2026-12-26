@@ -1,0 +1,12 @@
+{
+  // MD013: docs/ and lessons contain long-form prose and wide Markdown tables
+  // that are not hard-wrapped at 80 columns by convention.
+  // MD025: standalone specs and lessons occasionally use multiple H1 headings.
+  // MD029: docs occasionally keep continuous numbering across prose interruptions.
+  // MD040: some fenced examples and directory trees are untagged by convention.
+  "default": true,
+  "MD013": false,
+  "MD025": false,
+  "MD029": false,
+  "MD040": false,
+}

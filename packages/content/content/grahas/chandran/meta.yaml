@@ -1,0 +1,18 @@
+# Facts that are the same in every language. Translated text is in en.md / ta.md.
+id: chandran
+number: 2
+glyph: ☽
+transliteration: Chandran
+sanskrit: Chandra
+owns:
+  - kadagam
+exalted: rishabam
+debilitated: viruchigam
+nakshatras:
+  - rohini
+  - hastham
+  - thiruvonam
+dasaYears: 10
+visual:
+  base: '#C9D6EA'
+  glow: '#F2F6FF'

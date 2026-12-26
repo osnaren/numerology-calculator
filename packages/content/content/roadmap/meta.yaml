@@ -1,0 +1,12 @@
+# Roadmap phases shown on /roadmap. status is one of: live, building, planned.
+# Titles and summaries are in en.yaml / ta.yaml, keyed by the phase number n.
+- n: 1
+  status: live
+- n: 2
+  status: building
+- n: 3
+  status: planned
+- n: 4
+  status: planned
+- n: 5
+  status: planned

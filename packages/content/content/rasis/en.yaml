@@ -1,0 +1,48 @@
+mesham:
+  name: Mesham
+  symbol: Ram
+  summary: The first rasi, ruled by Sevvai. Fiery and pioneering, it is where the Sun is exalted, and his entry here opens the Tamil year in Chithirai.
+rishabam:
+  name: Rishabam
+  symbol: Bull
+  summary: Ruled by Sukran, this steady earth rasi loves comfort, beauty and security. The Moon is exalted here.
+mithunam:
+  name: Mithunam
+  symbol: A couple holding a mace and a veena
+  summary: "Budhan's air rasi of the pair: curious, talkative and quick to connect ideas and people."
+kadagam:
+  name: Kadagam
+  symbol: Crab
+  summary: "Chandran's own water rasi: caring, emotional and rooted in home and family. Guru is exalted here."
+simmam:
+  name: Simmam
+  symbol: Lion
+  summary: "Suriyan's royal fire rasi: proud, generous and born to shine. It is the Sun's only home."
+kanni:
+  name: Kanni
+  symbol: A maiden in a boat holding grain and a lamp
+  summary: "Budhan's earth rasi, where he is also exalted: precise, helpful and devoted to doing things well."
+thulam:
+  name: Thulam
+  symbol: Scales
+  summary: "Sukran's air rasi of the scales: fair-minded, graceful and seeking balance. Sani is exalted here."
+viruchigam:
+  name: Viruchigam
+  symbol: Scorpion
+  summary: "Sevvai's water rasi of the scorpion: intense, private, loyal and capable of deep transformation."
+dhanusu:
+  name: Dhanusu
+  symbol: An archer, half horse
+  summary: "Guru's fire rasi of the archer: optimistic, principled and always aiming at a higher goal."
+magaram:
+  name: Magaram
+  symbol: Makara, a mythical sea creature
+  summary: "Sani's earth rasi: patient, ambitious and practical. Sevvai is exalted here, and the Sun's entry brings Thai Pongal."
+kumbam:
+  name: Kumbam
+  symbol: A water pot
+  summary: "Sani's air rasi of the water pot: independent, humane and thinking ahead of its time."
+meenam:
+  name: Meenam
+  symbol: Two fish
+  summary: "Guru's water rasi of the two fish: compassionate, imaginative and spiritual. Sukran is exalted here."

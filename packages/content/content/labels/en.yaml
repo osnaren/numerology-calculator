@@ -1,0 +1,13 @@
+element:
+  fire: Fire
+  earth: Earth
+  air: Air
+  water: Water
+modality:
+  movable: Movable (chara)
+  fixed: Fixed (sthira)
+  dual: Dual (ubhaya)
+gana:
+  deva: Deva (divine)
+  manushya: Manushya (human)
+  rakshasa: Rakshasa (fierce)

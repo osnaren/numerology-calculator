@@ -1,0 +1,19 @@
+# Facts that are the same in every language. Translated text is in en.md / ta.md.
+id: budhan
+number: 5
+glyph: ☿
+transliteration: Budhan
+sanskrit: Budha
+owns:
+  - mithunam
+  - kanni
+exalted: kanni
+debilitated: meenam
+nakshatras:
+  - ayilyam
+  - kettai
+  - revathi
+dasaYears: 17
+visual:
+  base: '#2FBF8F'
+  glow: '#7DF2C6'

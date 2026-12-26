@@ -1,0 +1,19 @@
+# Facts that are the same in every language. Translated text is in en.md / ta.md.
+id: sukran
+number: 6
+glyph: ♀
+transliteration: Sukran
+sanskrit: Shukra
+owns:
+  - rishabam
+  - thulam
+exalted: meenam
+debilitated: kanni
+nakshatras:
+  - bharani
+  - pooram
+  - pooradam
+dasaYears: 20
+visual:
+  base: '#F4DCE4'
+  glow: '#FFF5F8'

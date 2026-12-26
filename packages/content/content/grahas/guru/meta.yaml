@@ -1,0 +1,19 @@
+# Facts that are the same in every language. Translated text is in en.md / ta.md.
+id: guru
+number: 3
+glyph: ♃
+transliteration: Guru
+sanskrit: Brihaspati
+owns:
+  - dhanusu
+  - meenam
+exalted: kadagam
+debilitated: magaram
+nakshatras:
+  - punarpoosam
+  - visakam
+  - poorattathi
+dasaYears: 16
+visual:
+  base: '#F59E2E'
+  glow: '#FFD08A'

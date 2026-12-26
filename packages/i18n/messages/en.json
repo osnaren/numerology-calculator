@@ -1,0 +1,460 @@
+{
+  "brand": {
+    "name": "Naazhi",
+    "tagline": "Tamil astrology, beautifully explained",
+    "meaning": "A naazhigai is the old Tamil measure of time: 24 minutes, sixty to a day. Panchangams still count the sky in it."
+  },
+  "nav": {
+    "home": "Home",
+    "today": "Today",
+    "tools": "Tools",
+    "explore": "Explore",
+    "numerology": "Numerology",
+    "numbers": "Numbers",
+    "grahas": "Grahas",
+    "rasis": "Rasis",
+    "nakshatras": "Nakshatras",
+    "calendar": "Tamil Calendar",
+    "glossary": "Glossary",
+    "learn": "Learn",
+    "roadmap": "Roadmap",
+    "menu": "Menu",
+    "close": "Close",
+    "skip": "Skip to content",
+    "primary": "Main"
+  },
+  "naazhigai": {
+    "live": "Live Tamil time",
+    "unit": "Naazhigai",
+    "vinaadi": "Vinaadi",
+    "short": "{n}n {v}v",
+    "observatory": "Madras meridian · Sunrise {sunrise}",
+    "sirupozhudhu": {
+      "vaigarai": "Vaigarai · Pre-dawn",
+      "kaalai": "Kaalai · Morning",
+      "nanpagal": "Nanpagal · Midday",
+      "erpaadu": "Erpaadu · Afternoon",
+      "maalai": "Maalai · Evening",
+      "yaamam": "Yaamam · Night"
+    }
+  },
+  "controls": {
+    "language": "Language",
+    "theme": "Theme",
+    "themes": {
+      "night": "Night",
+      "dawn": "Dawn",
+      "temple": "Temple"
+    },
+    "sound": "Sound",
+    "soundOn": "Turn sound on",
+    "soundOff": "Turn sound off",
+    "settings": "Settings",
+    "volume": "Volume",
+    "haptics": "Vibration",
+    "hapticsHint": "Gentle taps on Android phones",
+    "motion": "Motion",
+    "motionOptions": {
+      "system": "System",
+      "full": "Full",
+      "reduced": "Reduced"
+    },
+    "numerals": "Numerals",
+    "numeralOptions": {
+      "latin": "1 2 3",
+      "tamil": "௧ ௨ ௩"
+    }
+  },
+  "home": {
+    "eyebrow": "Tamil astrology, beautifully explained",
+    "title": "Read the sky the way our elders did",
+    "lead": "Naazhi is a living guide to Tamil josiyam. Explore the nine grahas, the twelve rasis and the twenty-seven stars, and see the reasoning behind every number.",
+    "ctaPrimary": "Find your name number",
+    "ctaSecondary": "Start learning",
+    "scroll": "Scroll to explore",
+    "grahas": {
+      "eyebrow": "Navagraham",
+      "title": "Nine grahas, one sky",
+      "body": "Seven lights you can see, and two shadows you cannot. Tamil tradition reads them together, each with its own day, colour, grain and temple.",
+      "cta": "Meet the nine grahas",
+      "hint": "Tap a graha in the sky"
+    },
+    "zodiac": {
+      "eyebrow": "Rasi and nakshatram",
+      "title": "Twelve rasis. Twenty seven stars.",
+      "body": "The sky is a circle of 360 degrees. Cut it into twelve and you get the rasis; cut it into twenty seven and you get the nakshatras, the stars the Moon visits each night.",
+      "cta": "How rasi and nakshatra work"
+    },
+    "numbers": {
+      "eyebrow": "Name numerology",
+      "title": "Every name carries a number",
+      "body": "Each letter has a value. Add them up, reduce to a single digit, and the number points to the graha that colours the name.",
+      "cta": "Try it with your name",
+      "example": "Murugan"
+    },
+    "pillars": {
+      "eyebrow": "One place for all of it",
+      "title": "Explore, learn, calculate, and live by the day",
+      "explore": {
+        "title": "Explore",
+        "body": "A living sky you can fly through, tap and question."
+      },
+      "learn": {
+        "title": "Learn",
+        "body": "Short, clear lessons on everything from thithi to dasa."
+      },
+      "calculate": {
+        "title": "Calculate",
+        "body": "Tools that show their working, not just an answer."
+      },
+      "today": {
+        "title": "Today",
+        "body": "Panchangam, rahu kalam and nalla neram for your city."
+      }
+    },
+    "tools": {
+      "eyebrow": "Tools",
+      "title": "What you can do here",
+      "live": "Live",
+      "soon": "Coming soon",
+      "open": "Open"
+    },
+    "closing": {
+      "title": "Why “Naazhi”?",
+      "cta": "See what is coming"
+    },
+    "shadow": "Shadow graha",
+    "stats": {
+      "grahas": {
+        "label": "Grahas",
+        "value": "9"
+      },
+      "rasis": {
+        "label": "Rasis",
+        "value": "12"
+      },
+      "stars": {
+        "label": "Nakshatras",
+        "value": "27"
+      }
+    },
+    "acts": {
+      "act1": {
+        "numeral": "௧",
+        "eyebrow": "Living Tamil Sky-Craft",
+        "partEclipse": "Part the eclipse",
+        "totality": "Totality · Rahu",
+        "firstLight": "First Light · Surya",
+        "enterSound": "Enter with temple sound",
+        "soundActive": "Temple sound on",
+        "heritageNote": "Preserving Tamil sky tradition & math for a new generation — explained openly, never feared."
+      },
+      "act2": {
+        "numeral": "௨",
+        "eyebrow": "The Nine Lights",
+        "title": "Each graha shifts the whole sanctum",
+        "body": "Seven lights you can see and two lunar shadows. Tap or swipe through the nine — each carries a colour world, a day, a craft, and a Kaveri temple town.",
+        "stepIn": "Step into {graha}",
+        "allNine": "Open the 3×3 Agama shrine"
+      },
+      "act3": {
+        "numeral": "௩",
+        "eyebrow": "Madras · 1869 · Thirukanitham",
+        "title": "Our elders measured the day in naazhigai",
+        "body": "In 1869, Madras Observatory astronomer Chintamani Ragoonatha Charry published a computed Tamil panchangam. Drag the brass dial below to turn a full 60-naazhigai Tamil day.",
+        "scrubLabel": "Scrub the 60-naazhigai brass ring",
+        "historyCta": "Read the 1869 story",
+        "dialHint": "{n} / 60 Naazhigai · {period}"
+      },
+      "act4": {
+        "numeral": "௪",
+        "eyebrow": "The South Indian Chart",
+        "title": "The sky folds into twelve fixed houses",
+        "body": "A Tamil jathagam is a snapshot of the 360° sky written onto a palm leaf. Tap any house on the Panai Olai chart to inspect its rasi, lord, and element.",
+        "epigraph": "“வானமும் காலமும் ஓலையில் சுருங்கும்” · Sky & time folded onto palm leaf",
+        "centerTitle": "Rasi Kattam",
+        "centerSub": "Tap a house to inspect",
+        "inspectPrompt": "Tap any of the 12 rasi houses",
+        "openRasi": "Explore {rasi}",
+        "allRasis": "Explore all 12 rasis",
+        "allNakshatras": "Explore 27 nakshatras"
+      },
+      "act5": {
+        "numeral": "௫",
+        "eyebrow": "Interactive Kolam Signature",
+        "title": "Watch your name weave a living kolam",
+        "body": "Type any name in English or Tamil. Every letter plucks a note, places pulli dots, closes a unique Sikku Kolam, and summons its ruling graha.",
+        "placeholder": "Type your name (e.g. Murugan, காவியா)...",
+        "openReading": "Open full reading",
+        "rootLabel": "Root number {n}",
+        "compoundLabel": "Compound {n}",
+        "ruledBy": "Ruled by {graha}",
+        "kolamCaption": "Unique closed Sikku Kolam generated from your name"
+      },
+      "act6": {
+        "numeral": "௬",
+        "eyebrow": "The Sanctum Ledge",
+        "title": "Lit lamps are ready today. Waiting lamps show what is next.",
+        "body": "Every Naazhi instrument lives on its own focused page — fast when you need an answer, clear about the math behind it.",
+        "live": "Lit · Live now",
+        "upcoming": "Waiting · Phase {n}",
+        "allTools": "Browse all instruments",
+        "blueprint": "See the full roadmap",
+        "previewHint": "Tap any waiting lamp to preview what it will calculate"
+      },
+      "act7": {
+        "numeral": "௭",
+        "eyebrow": "Kaveri Delta · Nine Shrine Towns",
+        "title": "Nine temples around Kumbakonam",
+        "body": "Across the Kaveri delta, nine Chola-era temples hold the Navagraha circuit. Tap any glowing town on the map to visit its graha."
+      }
+    }
+  },
+  "numerology": {
+    "eyebrow": "Name numerology",
+    "title": "What number does your name carry?",
+    "lead": "Type a name in English or Tamil. Every letter is counted in front of you, then reduced to the root number and its graha.",
+    "nameLabel": "Name",
+    "namePlaceholder": "e.g. Murugan",
+    "dateLabel": "Date of birth (optional)",
+    "systemLabel": "System",
+    "submit": "Reveal",
+    "clear": "Clear",
+    "readAs": "We read this Tamil name as",
+    "readAsHint": "Spelling changes the number. Edit it to match how you write your name in English.",
+    "useSpelling": "Use this spelling",
+    "emptyName": "Type a name with at least one letter.",
+    "invalidDate": "That date does not exist.",
+    "howCounted": "How it was counted",
+    "total": "Total",
+    "reduces": "reduces to",
+    "nameNumber": "Name number",
+    "compound": "Compound number",
+    "compoundHint": "Chaldean readings also look at the number before it is reduced.",
+    "master": "Master number",
+    "birthNumber": "Birth number",
+    "birthHint": "Your day of birth, reduced.",
+    "destinyNumber": "Destiny number",
+    "destinyHint": "Every digit of your birth date, reduced.",
+    "ruledBy": "Ruled by",
+    "readMore": "Read about number {n}",
+    "meetGraha": "Meet {graha}",
+    "history": "Recent names",
+    "historyEmpty": "Names you try are kept on this device only.",
+    "clearHistory": "Clear",
+    "share": "Share",
+    "copied": "Link copied",
+    "shareText": "{name} carries the number {n}, ruled by {graha}. Find yours on Naazhi.",
+    "systemsTitle": "Two ways to count",
+    "note": "Numerology is a tradition of reading, not a prediction. Enjoy it as a lens on a name.",
+    "liveTotal": "As you type",
+    "stageIdle": "Your graha rises here",
+    "edit": "Change",
+    "personalKolam": "Your name's Sikku Kolam",
+    "downloadCard": "Save Panai Olai card",
+    "cardSaved": "Card downloaded"
+  },
+  "numbers": {
+    "eyebrow": "Numbers 1 to 9",
+    "title": "The nine root numbers",
+    "lead": "In Tamil numerology every root number belongs to one of the nine grahas. Here is what tradition says about each.",
+    "strengths": "Strengths",
+    "challenges": "Watch for",
+    "keywords": "In a word",
+    "friendly": "Friendly numbers",
+    "ruledBy": "Ruled by",
+    "calculate": "Find your number",
+    "all": "All numbers",
+    "reading": "What it says"
+  },
+  "grahas": {
+    "eyebrow": "Navagraham",
+    "title": "The nine grahas",
+    "lead": "Seven visible lights and two shadow points. Each graha has a day, a colour, a gem, a grain and a temple in Tamil Nadu.",
+    "facts": "At a glance",
+    "signifies": "Signifies",
+    "weekday": "Day",
+    "colour": "Colour",
+    "gem": "Gem",
+    "metal": "Metal",
+    "grain": "Grain",
+    "direction": "Direction",
+    "deity": "Deity",
+    "nature": "Nature",
+    "number": "Number",
+    "owns": "Owns",
+    "exalted": "Exalted in",
+    "debilitated": "Debilitated in",
+    "none": "None",
+    "nakshatras": "Lord of these stars",
+    "dasa": "Dasa period",
+    "years": "{n} years",
+    "temple": "Navagraha temple",
+    "all": "All grahas",
+    "viewInSky": "See it in the sky",
+    "dragHint": "Drag to turn",
+    "story": "The story",
+    "numberLink": "The number {n}",
+    "readMore": "Read the full story",
+    "shrineView": "Agama 3×3 Shrine",
+    "listView": "Index List",
+    "deltaMap": "Kaveri Delta Circuit",
+    "agamaNote": "In the Agama temple layout, Surya stands at the centre and no two grahas face one another."
+  },
+  "rasis": {
+    "eyebrow": "Twelve Rasis · Sidereal Zodiac",
+    "title": "The twelve rasis",
+    "lead": "Twelve fixed houses of the 360° sidereal sky, arranged clockwise on the South Indian square chart.",
+    "lord": "Ruling graha",
+    "element": "Element",
+    "modality": "Modality",
+    "symbol": "Symbol",
+    "western": "Sidereal span",
+    "nakshatrasIn": "Nakshatras in this rasi",
+    "all": "All twelve rasis",
+    "chartHint": "Tap any house to inspect or open its full page"
+  },
+  "nakshatras": {
+    "eyebrow": "Twenty-Seven Stars · Lunar Mansions",
+    "title": "The twenty-seven nakshatras",
+    "lead": "Every night the Moon visits one of twenty-seven star mansions along the ecliptic, each carrying its own symbol, deity, and Vimshottari lord.",
+    "lord": "Vimshottari lord",
+    "deity": "Presiding deity",
+    "symbol": "Symbol",
+    "gana": "Gana",
+    "yoni": "Yoni",
+    "rasis": "Spans rasi",
+    "all": "All twenty-seven nakshatras",
+    "filterAll": "All 27"
+  },
+  "toolsPage": {
+    "eyebrow": "Interactive Calculators & Instruments",
+    "title": "Calculators that show their working",
+    "lead": "Pure interactive tools that compute answers live in your browser. Looking for reference guides or lessons? Visit the Sky Atlas or Learning Library below.",
+    "liveCount": "{n} interactive tools live",
+    "plannedCount": "{n} upcoming calculators",
+    "openTool": "Open calculator",
+    "phaseBadge": "Phase {n}"
+  },
+  "todayPage": {
+    "eyebrow": "Today · Live Thirukanitham Panchangam & Daily Sheet",
+    "title": "Today's Tamil Panchangam & Daily Calendar",
+    "lead": "Real-time Naazhigai water clock, Tamil solar date & 60-year Samvatsara, all five Panchangam limbs (Thithi, Vaaram, Nakshatram, Yogam, Karanam) with transition times, 24-hour Brass Time Wheel, Gowri Panchangam, Soolam, and downloadable Tamil Daily Sheet — computed openly in your browser.",
+    "cityLabel": "Observatory city",
+    "sunrise": "Local sunrise",
+    "sunset": "Local sunset",
+    "vaaram": "Vaaram · Day lord",
+    "tamilMonth": "Tamil solar date",
+    "rahuKalam": "Rahu Kalam",
+    "yamagandam": "Yamagandam",
+    "gulikai": "Gulikai",
+    "nallaNeram": "Nalla Neram",
+    "abhijit": "Abhijit Muhurtham",
+    "soolam": "Soolam & Parigaram",
+    "thithi": "Thithi",
+    "nakshatram": "Nakshatram",
+    "yogam": "Yogam",
+    "karanam": "Karanam",
+    "nokkuNaal": "Nokku Naal",
+    "chandrashtamam": "Chandrashtamam",
+    "liveLagnam": "Rising Lagnam now",
+    "segmentNote": "Segment {seg} of 8 ({mins} min each)",
+    "howComputed": "How this was calculated · Thirukanitham",
+    "howComputedBody": "Naazhi computes Solar & Lunar sidereal longitudes in-house with Lahiri Ayanamsa and divides local sunrise-to-sunset daylight into 8 equal segments for Rahu Kalam, Yamagandam, Gulikai, and Gowri Panchangam.",
+    "daylightBar": "24-Hour Brass Time Wheel & Five Limbs",
+    "tapWheelHint": "Tap any arc to inspect",
+    "tabs": {
+      "panchangam": "Full Panchangam",
+      "sheet": "Daily Calendar Sheet",
+      "week": "Next 7 Days"
+    },
+    "prevDay": "Yesterday",
+    "todayBtn": "Today",
+    "nextDay": "Tomorrow",
+    "gowriDay": "Gowri Panchangam · Day",
+    "gowriNight": "Gowri Panchangam · Night",
+    "chandraBalaTitle": "Daily 12-Rasi Chandra Bala (Moon Transit)",
+    "downloadSheet": "Download Tamil Daily Sheet (SVG)",
+    "sheetSaved": "Daily sheet downloaded",
+    "weekdayTableTitle": "Standard Weekday Rahu Kalam, Yamagandam, Gulikai & Soolam",
+    "guideTitle": "Understanding every limb of a Tamil Panchangam",
+    "faqTitle": "Common questions about Tamil Panchangam & Daily Timings",
+    "faqs": {
+      "q1": "Why does Rahu Kalam differ slightly between Chennai, Singapore, and London?",
+      "a1": "Traditional Tamil panchangams divide the actual daylight between local sunrise and local sunset into eight equal parts. Because sunrise and day length vary by latitude and season, Rahu Kalam shifts by several minutes between cities.",
+      "q2": "Is Gulikai considered inauspicious like Rahu Kalam?",
+      "a2": "No — in Tamil tradition, Gulikai is actually valued for actions you want to repeat and grow (such as saving, buying gold, or paying down debt), whereas starting new debts is avoided during Gulikai.",
+      "q3": "What is the difference between Thirukanitham and Vakya Panchangam?",
+      "a3": "Thirukanitham computes planetary and lunar longitudes directly from astronomical equations (pioneered in Madras in 1869), while Vakya uses classical memorised verse tables. Transition times can differ slightly between the two traditions.",
+      "q4": "What is Soolam and Parigaram?",
+      "a4": "Soolam names one cardinal direction per weekday traditionally avoided when setting out on a journey. When travel is necessary, tradition pairs each weekday with a simple symbolic parigaram (such as curd, milk, jaggery, or sesame oil)."
+    }
+  },
+  "calendarPage": {
+    "eyebrow": "Tamil Calendar, Bhavas & Dasa",
+    "title": "Months, houses, and the 120-year wheel",
+    "lead": "Explore the 12 solar Tamil months and Sangam seasons, tap through all 12 Jathagam Bhavas on a South Indian chart, and trace the 120-year Vimshottari Mahadasa cycle.",
+    "monthsEyebrow": "Twelve Tamil Solar Months",
+    "bhavasEyebrow": "Twelve Jathagam Bhavas (Houses)",
+    "bhavasHint": "Change the Lagnam (House 1) to see how all 12 houses shift clockwise around the fixed South Indian rasi chart.",
+    "lagnamPicker": "Choose rising sign (Lagnam)",
+    "dasaEyebrow": "120-Year Vimshottari Dasa Sequence",
+    "yearsUnit": "{n} yrs"
+  },
+  "glossaryPage": {
+    "eyebrow": "Agaraadhi · Bilingual Glossary",
+    "title": "Tamil astrology glossary",
+    "lead": "Clear, respectful explanations of 40 essential Tamil and Sanskrit sky-craft terms — no mystery, no gatekeeping.",
+    "searchPlaceholder": "Search any term (e.g. Naazhigai, Lagnam, Ayanamsa)...",
+    "allCategories": "All terms",
+    "categories": {
+      "time": "Time & Panchangam",
+      "sky": "Sky & Grahas",
+      "chart": "Jathagam Chart",
+      "tradition": "Traditions & Craft"
+    },
+    "noMatch": "No matching term found. Try searching another word."
+  },
+  "learn": {
+    "eyebrow": "Learn",
+    "title": "Understand Tamil josiyam",
+    "lead": "Short lessons written for curious people, not experts. Start anywhere.",
+    "minutes": "{n} min read",
+    "faq": "Questions people ask",
+    "next": "Next lesson",
+    "all": "All lessons",
+    "lesson": "Lesson {n}",
+    "contents": "In this lesson"
+  },
+  "roadmap": {
+    "eyebrow": "Roadmap",
+    "title": "Where Naazhi is going",
+    "lead": "Naazhi grows one careful step at a time. Every tool will explain itself, in Tamil and English.",
+    "phase": "Phase {n}",
+    "status": {
+      "live": "Live",
+      "building": "Building",
+      "planned": "Planned"
+    }
+  },
+  "footer": {
+    "note": "Naazhi shares Tamil astrology as culture and knowledge, for curiosity and reflection. It does not replace professional advice.",
+    "made": "Made with care in Tamil Nadu",
+    "explore": "Explore",
+    "rights": "All rights reserved.",
+    "sky": "Nine lights · One living sky",
+    "backToTop": "Return to dawn",
+    "weaveKolam": "Tap to weave a new kolam",
+    "pauseMotion": "Pause celestial motion",
+    "resumeMotion": "Resume celestial motion"
+  },
+  "notFound": {
+    "title": "This star is not on our map",
+    "body": "The page you were looking for does not exist, or has moved.",
+    "home": "Back home"
+  },
+  "a11y": {
+    "sceneLabel": "An animated view of the nine grahas orbiting, with the zodiac ring around them",
+    "loading": "Loading"
+  }
+}

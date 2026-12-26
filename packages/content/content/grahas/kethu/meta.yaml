@@ -1,0 +1,17 @@
+# Facts that are the same in every language. Translated text is in en.md / ta.md.
+id: kethu
+number: 7
+glyph: ☋
+transliteration: Kethu
+sanskrit: Ketu
+owns: []
+exalted: viruchigam
+debilitated: rishabam
+nakshatras:
+  - aswini
+  - magam
+  - moolam
+dasaYears: 7
+visual:
+  base: '#C0662B'
+  glow: '#F2A066'

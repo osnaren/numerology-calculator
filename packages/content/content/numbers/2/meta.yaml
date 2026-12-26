@@ -1,0 +1,6 @@
+# friendly: numbers traditionally friendly to this one, following the natural friendships of their grahas.
+n: 2
+graha: chandran
+friendly:
+  - 1
+  - 5

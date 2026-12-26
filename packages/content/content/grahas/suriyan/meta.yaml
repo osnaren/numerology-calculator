@@ -1,0 +1,18 @@
+# Facts that are the same in every language. Translated text is in en.md / ta.md.
+id: suriyan
+number: 1
+glyph: ☉
+transliteration: Suriyan
+sanskrit: Surya
+owns:
+  - simmam
+exalted: mesham
+debilitated: thulam
+nakshatras:
+  - karthigai
+  - uthiram
+  - uthiradam
+dasaYears: 6
+visual:
+  base: '#F6C453'
+  glow: '#FFE9A8'

@@ -1,0 +1,228 @@
+# The 27 nakshatras from Aswini to Revathi, in zodiac order. Lords follow the Vimshottari cycle;
+# deity, symbol, gana and yoni follow the standard tables used in Tamil almanacs and porutham.
+# Facts that are the same in every language. Names and summaries are in en.yaml / ta.yaml.
+- id: aswini
+  index: 0
+  transliteration: Aswini
+  sanskrit: Ashvini
+  lord: kethu
+  gana: deva
+  rasis:
+    - mesham
+- id: bharani
+  index: 1
+  transliteration: Bharani
+  sanskrit: Bharani
+  lord: sukran
+  gana: manushya
+  rasis:
+    - mesham
+- id: karthigai
+  index: 2
+  transliteration: Karthigai
+  sanskrit: Krittika
+  lord: suriyan
+  gana: rakshasa
+  rasis:
+    - mesham
+    - rishabam
+- id: rohini
+  index: 3
+  transliteration: Rohini
+  sanskrit: Rohini
+  lord: chandran
+  gana: manushya
+  rasis:
+    - rishabam
+- id: mirugasirisham
+  index: 4
+  transliteration: Mirugasirisham
+  sanskrit: Mrigashira
+  lord: sevvai
+  gana: deva
+  rasis:
+    - rishabam
+    - mithunam
+- id: thiruvathirai
+  index: 5
+  transliteration: Thiruvathirai
+  sanskrit: Ardra
+  lord: rahu
+  gana: manushya
+  rasis:
+    - mithunam
+- id: punarpoosam
+  index: 6
+  transliteration: Punarpoosam
+  sanskrit: Punarvasu
+  lord: guru
+  gana: deva
+  rasis:
+    - mithunam
+    - kadagam
+- id: poosam
+  index: 7
+  transliteration: Poosam
+  sanskrit: Pushya
+  lord: sani
+  gana: deva
+  rasis:
+    - kadagam
+- id: ayilyam
+  index: 8
+  transliteration: Ayilyam
+  sanskrit: Ashlesha
+  lord: budhan
+  gana: rakshasa
+  rasis:
+    - kadagam
+- id: magam
+  index: 9
+  transliteration: Magam
+  sanskrit: Magha
+  lord: kethu
+  gana: rakshasa
+  rasis:
+    - simmam
+- id: pooram
+  index: 10
+  transliteration: Pooram
+  sanskrit: Purva Phalguni
+  lord: sukran
+  gana: manushya
+  rasis:
+    - simmam
+- id: uthiram
+  index: 11
+  transliteration: Uthiram
+  sanskrit: Uttara Phalguni
+  lord: suriyan
+  gana: manushya
+  rasis:
+    - simmam
+    - kanni
+- id: hastham
+  index: 12
+  transliteration: Hastham
+  sanskrit: Hasta
+  lord: chandran
+  gana: deva
+  rasis:
+    - kanni
+- id: chithirai
+  index: 13
+  transliteration: Chithirai
+  sanskrit: Chitra
+  lord: sevvai
+  gana: rakshasa
+  rasis:
+    - kanni
+    - thulam
+- id: swathi
+  index: 14
+  transliteration: Swathi
+  sanskrit: Swati
+  lord: rahu
+  gana: deva
+  rasis:
+    - thulam
+- id: visakam
+  index: 15
+  transliteration: Visakam
+  sanskrit: Vishakha
+  lord: guru
+  gana: rakshasa
+  rasis:
+    - thulam
+    - viruchigam
+- id: anusham
+  index: 16
+  transliteration: Anusham
+  sanskrit: Anuradha
+  lord: sani
+  gana: deva
+  rasis:
+    - viruchigam
+- id: kettai
+  index: 17
+  transliteration: Kettai
+  sanskrit: Jyeshtha
+  lord: budhan
+  gana: rakshasa
+  rasis:
+    - viruchigam
+- id: moolam
+  index: 18
+  transliteration: Moolam
+  sanskrit: Mula
+  lord: kethu
+  gana: rakshasa
+  rasis:
+    - dhanusu
+- id: pooradam
+  index: 19
+  transliteration: Pooradam
+  sanskrit: Purva Ashadha
+  lord: sukran
+  gana: manushya
+  rasis:
+    - dhanusu
+- id: uthiradam
+  index: 20
+  transliteration: Uthiradam
+  sanskrit: Uttara Ashadha
+  lord: suriyan
+  gana: manushya
+  rasis:
+    - dhanusu
+    - magaram
+- id: thiruvonam
+  index: 21
+  transliteration: Thiruvonam
+  sanskrit: Shravana
+  lord: chandran
+  gana: deva
+  rasis:
+    - magaram
+- id: avittam
+  index: 22
+  transliteration: Avittam
+  sanskrit: Dhanishta
+  lord: sevvai
+  gana: rakshasa
+  rasis:
+    - magaram
+    - kumbam
+- id: sadhayam
+  index: 23
+  transliteration: Sadhayam
+  sanskrit: Shatabhisha
+  lord: rahu
+  gana: rakshasa
+  rasis:
+    - kumbam
+- id: poorattathi
+  index: 24
+  transliteration: Poorattathi
+  sanskrit: Purva Bhadrapada
+  lord: guru
+  gana: manushya
+  rasis:
+    - kumbam
+    - meenam
+- id: uthirattathi
+  index: 25
+  transliteration: Uthirattathi
+  sanskrit: Uttara Bhadrapada
+  lord: sani
+  gana: manushya
+  rasis:
+    - meenam
+- id: revathi
+  index: 26
+  transliteration: Revathi
+  sanskrit: Revati
+  lord: budhan
+  gana: deva
+  rasis:
+    - meenam

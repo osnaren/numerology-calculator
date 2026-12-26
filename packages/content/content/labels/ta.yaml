@@ -1,0 +1,13 @@
+element:
+  fire: நெருப்பு
+  earth: நிலம்
+  air: காற்று
+  water: நீர்
+modality:
+  movable: சர ராசி
+  fixed: ஸ்திர ராசி
+  dual: உபய ராசி
+gana:
+  deva: தேவ கணம்
+  manushya: மனித கணம்
+  rakshasa: ராட்சச கணம்

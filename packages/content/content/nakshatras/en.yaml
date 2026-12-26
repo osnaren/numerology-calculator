@@ -1,0 +1,162 @@
+aswini:
+  name: Aswini
+  deity: The Ashwini Kumaras, divine twin healers
+  symbol: A horse's head
+  yoni: Horse
+  summary: First of the 27 stars, ruled by Kethu and the divine twin healers. Quick, fresh starts and a gift for healing.
+bharani:
+  name: Bharani
+  deity: Yama
+  symbol: The yoni, womb of creation
+  yoni: Elephant
+  summary: Ruled by Sukran with Yama as its deity. A star of restraint, responsibility and the strength to carry life through change.
+karthigai:
+  name: Karthigai
+  deity: Agni
+  symbol: A flame, or a sharp blade
+  yoni: Goat
+  summary: The Pleiades, ruled by Suriyan with Agni as deity. Tamil homes light Karthigai Deepam when the full Moon meets this star.
+rohini:
+  name: Rohini
+  deity: Brahma (Prajapati)
+  symbol: An ox cart
+  yoni: Serpent
+  summary: The Moon's favourite star, ruled by Chandran with Brahma as deity. Fertile, artistic and charming, it is Krishna's birth star.
+mirugasirisham:
+  name: Mirugasirisham
+  deity: Soma, the Moon
+  symbol: A deer's head
+  yoni: Serpent
+  summary: The deer's head, ruled by Sevvai with Soma as deity. A gentle, searching star, always curious about what lies ahead.
+thiruvathirai:
+  name: Thiruvathirai
+  deity: Rudra
+  symbol: A teardrop
+  yoni: Dog
+  summary: Ruled by Rahu with Rudra as deity. In Margazhi, Thiruvathirai brings Arudra Darisanam, the festival of Nataraja's dance.
+punarpoosam:
+  name: Punarpoosam
+  deity: Aditi, mother of the gods
+  symbol: A quiver of arrows
+  yoni: Cat
+  summary: Ruled by Guru with Aditi as deity, the star of return and renewal. Tradition gives it as Rama's birth star.
+poosam:
+  name: Poosam
+  deity: Brihaspati
+  symbol: A cow's udder, or a flower
+  yoni: Goat
+  summary: Ruled by Sani with Brihaspati as deity, a nourishing star. Thai Poosam, sacred to Murugan, falls when the Moon is here in Thai.
+ayilyam:
+  name: Ayilyam
+  deity: The Nagas, serpent deities
+  symbol: A coiled serpent
+  yoni: Cat
+  summary: The coiled serpent, ruled by Budhan with the Nagas as deities. Perceptive, persuasive and deeply intuitive.
+magam:
+  name: Magam
+  deity: The Pitrs, the ancestors
+  symbol: A royal throne
+  yoni: Rat
+  summary: The royal throne, ruled by Kethu with the ancestors as deities. Masi Magam and Kumbakonam's Mahamaham are tied to this star.
+pooram:
+  name: Pooram
+  deity: Bhaga, giver of delight
+  symbol: The front legs of a bed
+  yoni: Rat
+  summary: Ruled by Sukran with Bhaga as deity, a star of joy, rest and affection. Aadi Pooram honours Andal and the goddess.
+uthiram:
+  name: Uthiram
+  deity: Aryaman, lord of friendship
+  symbol: The back legs of a bed
+  yoni: Cow
+  summary: Ruled by Suriyan with Aryaman as deity, a star of friendship and commitment. Panguni Uthiram is a day of divine weddings.
+hastham:
+  name: Hastham
+  deity: Savitar, the Sun as inspirer
+  symbol: An open hand
+  yoni: Buffalo
+  summary: The hand, ruled by Chandran with Savitar as deity. Skilful, practical and clever with crafts and healing.
+chithirai:
+  name: Chithirai
+  deity: Tvashtar, the divine architect
+  symbol: A bright jewel
+  yoni: Tiger
+  summary: The bright jewel, ruled by Sevvai with Tvashtar, the divine architect, as deity. Creative, stylish and a natural designer.
+swathi:
+  name: Swathi
+  deity: Vayu, the wind
+  symbol: A young shoot swaying in the wind
+  yoni: Buffalo
+  summary: The young shoot in the wind, ruled by Rahu with Vayu as deity. Independent, flexible and fond of freedom.
+visakam:
+  name: Visakam
+  deity: Indra and Agni
+  symbol: A triumphal arch
+  yoni: Tiger
+  summary: Ruled by Guru with Indra and Agni as deities, a star of purpose and achievement. Vaikasi Visakam celebrates Murugan's birth.
+anusham:
+  name: Anusham
+  deity: Mitra, lord of friendship
+  symbol: A lotus
+  yoni: Deer
+  summary: Ruled by Sani with Mitra as deity, the star of friendship and devotion. Loyal, cooperative and steady.
+kettai:
+  name: Kettai
+  deity: Indra, king of the devas
+  symbol: A round earring, or an umbrella
+  yoni: Deer
+  summary: The eldest star, ruled by Budhan with Indra as deity. Protective, resourceful and ready to take charge.
+moolam:
+  name: Moolam
+  deity: Nirriti
+  symbol: A bunch of roots tied together
+  yoni: Dog
+  summary: The root, ruled by Kethu with Nirriti as deity, a star that seeks the root of things. Hanuman Jayanthi falls on Margazhi Moolam.
+pooradam:
+  name: Pooradam
+  deity: Apas, the waters
+  symbol: A winnowing fan
+  yoni: Monkey
+  summary: Ruled by Sukran with the waters (Apas) as deity. A star of conviction, purification and quiet confidence.
+uthiradam:
+  name: Uthiradam
+  deity: The Vishvedevas, the universal gods
+  symbol: An elephant's tusk
+  yoni: Mongoose
+  summary: Ruled by Suriyan with the Vishvedevas as deities. The star of lasting victory, earned through integrity.
+thiruvonam:
+  name: Thiruvonam
+  deity: Vishnu
+  symbol: An ear, or three footprints
+  yoni: Monkey
+  summary: The ear, ruled by Chandran with Vishnu as deity. A star of listening and learning, and the one that gives Onam its name.
+avittam:
+  name: Avittam
+  deity: The eight Vasus
+  symbol: A drum
+  yoni: Lion
+  summary: The drum, ruled by Sevvai with the eight Vasus as deities. Rhythmic and generous, it is linked with music and prosperity.
+sadhayam:
+  name: Sadhayam
+  deity: Varuna, lord of the waters
+  symbol: An empty circle
+  yoni: Horse
+  summary: The star of a hundred healers, ruled by Rahu with Varuna as deity. Private, scientific and drawn to healing.
+poorattathi:
+  name: Poorattathi
+  deity: Aja Ekapada, the one-footed one
+  symbol: A two-faced figure, or the front of a cot
+  yoni: Lion
+  summary: Ruled by Guru with Aja Ekapada as deity. Idealistic and intense, a star of inner fire and transformation.
+uthirattathi:
+  name: Uthirattathi
+  deity: Ahirbudhnya, serpent of the deep
+  symbol: The back of a cot, or twins
+  yoni: Cow
+  summary: Ruled by Sani with Ahirbudhnya, the serpent of the deep, as deity. Calm, wise and steady as deep water.
+revathi:
+  name: Revathi
+  deity: Pushan, guardian of travellers
+  symbol: A fish, or a drum
+  yoni: Elephant
+  summary: The last star, ruled by Budhan with Pushan, guardian of travellers. Gentle, kind and a guide for safe journeys.
