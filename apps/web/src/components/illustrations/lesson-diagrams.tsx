@@ -12,6 +12,275 @@ export interface LessonDiagramProps {
 export function LessonDiagram({ slug, locale }: LessonDiagramProps) {
   const isTa = locale === 'ta';
 
+  if (slug === 'graha-friendships') {
+    return (
+      <OlaiSurface
+        sattam
+        epigraph={
+          isTa
+            ? 'இரு கிரக அணிகள் · நட்பு (மைத்ரி) · சமம் · பகை'
+            : 'Two Classical Solar & Analytical Circles · Natpu · Samam · Pagai'
+        }
+      >
+        <svg
+          viewBox="0 0 560 190"
+          fill="none"
+          className="mx-auto h-auto w-full max-w-xl text-olai-ink"
+        >
+          {/* Solar-Philosophical Circle */}
+          <circle
+            cx="170"
+            cy="96"
+            r="66"
+            stroke="var(--nz-kungumam)"
+            strokeOpacity="0.6"
+            strokeWidth="1.4"
+          />
+          <text
+            x="170"
+            y="64"
+            textAnchor="middle"
+            fontSize="11"
+            fill="var(--nz-kungumam)"
+            fontWeight="600"
+          >
+            {isTa ? 'சூரிய அணி' : 'Solar Circle'}
+          </text>
+          <text x="170" y="92" textAnchor="middle" fontSize="11" fill="currentColor">
+            {isTa ? 'சூரியன் · சந்திரன்' : 'Surya · Chandra'}
+          </text>
+          <text x="170" y="112" textAnchor="middle" fontSize="11" fill="currentColor">
+            {isTa ? 'செவ்வாய் · குரு' : 'Sevvai · Guru'}
+          </text>
+
+          {/* Bridge */}
+          <line
+            x1="238"
+            y1="96"
+            x2="322"
+            y2="96"
+            stroke="var(--nz-gold)"
+            strokeWidth="1.4"
+            strokeDasharray="4 4"
+          />
+          <circle
+            cx="280"
+            cy="96"
+            r="22"
+            fill="#f8f2e4"
+            stroke="var(--nz-gold)"
+            strokeWidth="1.3"
+          />
+          <text x="280" y="100" textAnchor="middle" fontSize="10" fill="currentColor">
+            {isTa ? 'சமம்' : 'Samam'}
+          </text>
+
+          {/* Analytical-Craft Circle */}
+          <circle
+            cx="390"
+            cy="96"
+            r="66"
+            stroke="var(--nz-patina)"
+            strokeOpacity="0.65"
+            strokeWidth="1.4"
+          />
+          <text
+            x="390"
+            y="64"
+            textAnchor="middle"
+            fontSize="11"
+            fill="var(--nz-patina)"
+            fontWeight="600"
+          >
+            {isTa ? 'கலை–ஒழுக்க அணி' : 'Craft Circle'}
+          </text>
+          <text x="390" y="92" textAnchor="middle" fontSize="11" fill="currentColor">
+            {isTa ? 'சனி · சுக்கிரன்' : 'Sani · Sukran'}
+          </text>
+          <text x="390" y="112" textAnchor="middle" fontSize="11" fill="currentColor">
+            {isTa ? 'புதன்' : 'Budhan'}
+          </text>
+        </svg>
+      </OlaiSurface>
+    );
+  }
+
+  if (slug === 'varga-divisional-charts') {
+    return (
+      <OlaiSurface
+        sattam
+        epigraph={
+          isTa
+            ? 'ராசி (30°) → திரேக்காணம் (10°) → நவாம்சம் (3°20′)'
+            : 'Harmonic Division · Rasi D-1 (30°) → Drekkana D-3 (10°) → Navamsam D-9 (3°20′)'
+        }
+      >
+        <svg
+          viewBox="0 0 560 170"
+          fill="none"
+          className="mx-auto h-auto w-full max-w-xl text-olai-ink"
+        >
+          <text x="48" y="34" fontSize="10" fill="var(--nz-olai-soft)" className="font-mono">
+            D-1 · 30°
+          </text>
+          <rect
+            x="48"
+            y="42"
+            width="464"
+            height="22"
+            stroke="currentColor"
+            strokeOpacity="0.7"
+            fill="var(--nz-gold)"
+            fillOpacity="0.14"
+          />
+
+          <text x="48" y="88" fontSize="10" fill="var(--nz-olai-soft)" className="font-mono">
+            D-3 · 10° × 3
+          </text>
+          {[0, 1, 2].map((i) => (
+            <rect
+              key={i}
+              x={48 + i * 154.67}
+              y="96"
+              width="154.67"
+              height="18"
+              stroke="currentColor"
+              strokeOpacity="0.65"
+              fill={i === 1 ? 'var(--nz-patina)' : 'none'}
+              fillOpacity="0.2"
+            />
+          ))}
+
+          <text x="48" y="138" fontSize="10" fill="var(--nz-kungumam)" className="font-mono">
+            D-9 NAVAMSAM · 3°20′ × 9
+          </text>
+          {Array.from({ length: 9 }, (_, i) => (
+            <rect
+              key={i}
+              x={48 + i * 51.55}
+              y="144"
+              width="51.55"
+              height="18"
+              stroke="var(--nz-kungumam)"
+              strokeOpacity="0.75"
+              fill={i === 4 ? 'var(--nz-kungumam)' : 'none'}
+              fillOpacity="0.25"
+            />
+          ))}
+        </svg>
+      </OlaiSurface>
+    );
+  }
+
+  if (slug === 'sixty-tamil-years-and-seasons') {
+    return (
+      <OlaiSurface
+        sattam
+        epigraph={
+          isTa
+            ? 'குரு 5 சுற்று × 12 ஆண்டு = சனி 2 சுற்று × 30 ஆண்டு = 60 தமிழ் ஆண்டுகள்'
+            : '5 Guru Orbits (12y) = 2 Sani Orbits (30y) = One 60-Year Tamil Samvatsara Wheel'
+        }
+      >
+        <svg
+          viewBox="0 0 560 190"
+          fill="none"
+          className="mx-auto h-auto w-full max-w-xl text-olai-ink"
+        >
+          <g transform="translate(280, 96)">
+            <circle r="76" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.2" />
+            <circle r="52" stroke="var(--nz-gold)" strokeWidth="1.2" strokeDasharray="4 4" />
+            {Array.from({ length: 6 }, (_, i) => {
+              const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+              const x1 = (Math.cos(a) * 52).toFixed(2);
+              const y1 = (Math.sin(a) * 52).toFixed(2);
+              const x2 = (Math.cos(a) * 76).toFixed(2);
+              const y2 = (Math.sin(a) * 76).toFixed(2);
+              return (
+                <line
+                  key={i}
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  stroke="currentColor"
+                  strokeOpacity="0.6"
+                />
+              );
+            })}
+            <text
+              y="-4"
+              textAnchor="middle"
+              fontSize="24"
+              fill="var(--nz-kungumam)"
+              className="font-display"
+            >
+              60
+            </text>
+            <text y="14" textAnchor="middle" fontSize="10" fill="currentColor">
+              {isTa ? 'ஆண்டுகள் · 6 பருவம்' : 'Years · 6 Seasons'}
+            </text>
+          </g>
+        </svg>
+      </OlaiSurface>
+    );
+  }
+
+  if (slug === 'thirumana-porutham') {
+    return (
+      <OlaiSurface
+        sattam
+        epigraph={
+          isTa
+            ? 'தசப் பொருத்தம் · 10 நுட்பமான இணக்கக் கோணங்கள்'
+            : 'Dasa Porutham · Two Lunar Mansions Viewed Through Ten Cultural Lenses'
+        }
+      >
+        <svg
+          viewBox="0 0 560 175"
+          fill="none"
+          className="mx-auto h-auto w-full max-w-xl text-olai-ink"
+        >
+          <circle
+            cx="215"
+            cy="88"
+            r="58"
+            stroke="var(--nz-kungumam)"
+            strokeOpacity="0.65"
+            strokeWidth="1.4"
+          />
+          <circle
+            cx="345"
+            cy="88"
+            r="58"
+            stroke="var(--nz-patina)"
+            strokeOpacity="0.65"
+            strokeWidth="1.4"
+          />
+          <text x="190" y="92" textAnchor="middle" fontSize="11" fill="currentColor">
+            {isTa ? 'நட்சத்திரம் ௧' : 'Star I'}
+          </text>
+          <text x="370" y="92" textAnchor="middle" fontSize="11" fill="currentColor">
+            {isTa ? 'நட்சத்திரம் ௨' : 'Star II'}
+          </text>
+          <text
+            x="280"
+            y="84"
+            textAnchor="middle"
+            fontSize="18"
+            fill="var(--nz-kungumam)"
+            className="font-display"
+          >
+            10
+          </text>
+          <text x="280" y="102" textAnchor="middle" fontSize="9.5" fill="currentColor">
+            {isTa ? 'பொருத்தம்' : 'Poruthams'}
+          </text>
+        </svg>
+      </OlaiSurface>
+    );
+  }
+
   if (slug === 'rasi-and-nakshatra') {
     return (
       <OlaiSurface
