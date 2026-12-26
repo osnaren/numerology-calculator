@@ -18,5 +18,10 @@ export {
   type EngineEnvironment,
 } from './engine/create-engine';
 export { SOUND_CUES } from './cues';
-export { AMBIENT_SCENES, isAmbientScene } from './scenes';
+export {
+  AMBIENT_SCENES,
+  isAmbientScene,
+  SOUNDSCAPE_TRACKS,
+  type SoundscapeTrackInfo,
+} from './scenes';
 export { DEFAULT_SCENE, DEFAULT_VOLUME } from './constants';

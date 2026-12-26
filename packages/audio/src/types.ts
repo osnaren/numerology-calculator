@@ -19,8 +19,9 @@ export type SoundCue =
   | 'flameCatch'
   | 'veenaPluck';
 
-/** Long-running ambient beds. `silence` fades every bed out. */
-export type AmbientScene = 'cosmos' | 'focus' | 'temple' | 'silence';
+/** Long-running ambient beds & generative Carnatic raga soundscapes. `silence` fades every bed out. */
+export type AmbientScene =
+  'cosmos' | 'mohanam' | 'kalyani' | 'hamsadhwani' | 'temple' | 'focus' | 'silence';
 
 export interface PlayOptions {
   /** Semitone offset, e.g. walk a scale with 0, 2, 4, 7 … */
